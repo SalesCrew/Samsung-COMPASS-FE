@@ -15,8 +15,8 @@ import './supervisor.css';
 // Viewing an employee never acknowledges or changes their publications.
 const acknowledge=()=>{};
 
-export function SupervisorDashboard({session,onInvalidSession}:{session:Session;onInvalidSession:()=>void}){
- const[people,setPeople]=useState<SupervisorPerson[]|null>(null),[selection,setSelection]=useState('');
+export function SupervisorDashboard({session,onInvalidSession,embedded=false,initialSelection='',onSelectionChange}:{session:Session;onInvalidSession:()=>void;embedded?:boolean;initialSelection?:string;onSelectionChange?:(value:string)=>void}){
+ const[people,setPeople]=useState<SupervisorPerson[]|null>(null),[selection,setSelection]=useState(initialSelection);
  const[data,setData]=useState<DashboardData|null>(null),[directoryError,setDirectoryError]=useState(''),[error,setError]=useState('');
  const[groupData,setGroupData]=useState<SupervisorGroupData|null>(null);
  const[revision,setRevision]=useState(0),[busy,setBusy]=useState(false);
@@ -62,10 +62,11 @@ export function SupervisorDashboard({session,onInvalidSession}:{session:Session;
   reports:shown.reports.map(reportFromRow),pointHistory:shown.pointHistory,levelHistory:shown.levelHistory,premiumHistory:shown.premiumHistory,
   targetSnapshots:weeklyFromRows(shown.weekly),calendarDay:shown.calendarDay,readIds:shown.read.map(r=>r.report_id),acknowledge,rankings:shown.rankings,
  }:null;
- return <main className="sec-personal supervisor-dashboard">
+ const Container=embedded?'section':'main';
+ return <Container className="sec-personal supervisor-dashboard">
   <section className="supervisor-switcher" aria-label="Supervisoransicht">
    <div className="supervisor-switcher-caption"><span>Supervisor</span><div className="supervisor-tools"><span><Eye size={13} aria-hidden="true"/>Nur ansehen</span><button type="button" disabled={busy} onClick={()=>setRevision(n=>n+1)} aria-label="Dashboard aktualisieren"><RefreshCw size={14} aria-hidden="true"/></button></div></div>
-   <SupervisorSelect people={people??[]} value={selection} loading={people===null&&!directoryError} onChange={value=>{setSelection(value);setError('');window.scrollTo({top:0,behavior:'instant'});}}/>
+   <SupervisorSelect people={people??[]} value={selection} loading={people===null&&!directoryError} onChange={value=>{setSelection(value);onSelectionChange?.(value);setError('');window.scrollTo({top:0,behavior:'instant'});}}/>
    {shown?.historyScope==='assignment'&&<p className="supervisor-message">{marketLineageText(shown.marketLineage)??'Eigene Werte und Historie des ausgewählten Markts.'}</p>}
   </section>
   {directoryError&&<p className="supervisor-message" role="alert">{directoryError} <button type="button" onClick={()=>setRevision(n=>n+1)}>Erneut versuchen</button></p>}
@@ -75,5 +76,5 @@ export function SupervisorDashboard({session,onInvalidSession}:{session:Session;
   {selection&&!live&&!group&&!error&&<p className="supervisor-message" role="status">{division?'Gruppendurchschnitt':'SEC-Ansicht'} wird geladen…</p>}
   {live&&<SECWorkbench key={selection} live={live}/>}
   {group&&<SupervisorGroupOverview key={selection} data={group}/>}
- </main>;
+ </Container>;
 }

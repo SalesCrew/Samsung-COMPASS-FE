@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, Check, ChevronRight, CircleDot, Columns3, ExternalLink, FileSpreadsheet, History, LayoutDashboard, Settings2, ShieldCheck, SlidersHorizontal, UploadCloud, UsersRound, X } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, CircleDot, Columns3, ExternalLink, FileSpreadsheet, History, LayoutDashboard, Settings2, ShieldCheck, Smartphone, SlidersHorizontal, UploadCloud, UsersRound, X } from 'lucide-react';
 import { DA_SETTINGS, SEC_GROUPS, type DASetting, type SECGroup } from '../lib/groups';
 import {
   IMPORT_DATASETS,
@@ -42,8 +42,8 @@ import { contextProblems, targetPeriodProblems, explainImportFailure, explainImp
 import { RosterReference } from './RosterReference';
 import {ImportStaffingProgressPanel} from './ImportStaffingProgress';
 
-type AdminTab = 'overview' | 'analysis' | 'import' | 'configuration' | 'history' | 'accounts' | 'privacy';
-export type AdminRemote={source:LiveDashboardSource;configs:ConfigVersion[];imports:ImportVersion[];departments:SECGroup['id'][];canManageRoster?:boolean;accounts:ReactNode;privacy:ReactNode;refresh:()=>Promise<void>;request:<T>(path:string,body?:unknown,options?:RequestInit)=>Promise<T>};
+type AdminTab = 'overview' | 'analysis' | 'import' | 'configuration' | 'history' | 'accounts' | 'privacy' | 'sec-view';
+export type AdminRemote={source:LiveDashboardSource;configs:ConfigVersion[];imports:ImportVersion[];departments:SECGroup['id'][];canManageRoster?:boolean;secView?:ReactNode;accounts:ReactNode;privacy:ReactNode;refresh:()=>Promise<void>;request:<T>(path:string,body?:unknown,options?:RequestInit)=>Promise<T>};
 type RemoteValidation={issues:ImportIssue[];count:number;otherMonths:number;specialValues:number;skippedUnstaffed?:number;skippedManual?:number;mappings:SourceColumnMapping[];identityMatches?:ImportIdentityMatch[];people?:ImportPersonOption[];personSelection?:ImportPersonSelection};
 const CONFIG_KEY = 'sec-admin-config-v1';
 const IMPORT_KEY = 'sec-admin-import-v2';
@@ -57,8 +57,8 @@ const freshId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const localDate = () => new Date().toISOString().slice(0, 10);
 const parseStored = <T,>(key: string): T[] => { try { const value = JSON.parse(localStorage.getItem(key) ?? '[]'); return Array.isArray(value) ? value : []; } catch { return []; } };
 
-export function AdminWorkbench({remote,onPasswordChange}:{remote?:AdminRemote;onPasswordChange?:()=>void}={}) {
-  const [tab, setTab] = useState<AdminTab>('overview');
+export function AdminWorkbench({remote,onPasswordChange,initialTab}:{remote?:AdminRemote;onPasswordChange?:()=>void;initialTab?:'sec-view'}={}) {
+  const [tab, setTab] = useState<AdminTab>(initialTab&&remote?.secView?initialTab:'overview');
   const [analysisScope, setAnalysisScope] = useState<DashboardScope | undefined>();
   const [group, setGroup] = useState<SECGroup['id']>(remote?.departments[0]??'HE');
   const [setting, setSetting] = useState<DASetting>('full');
@@ -316,6 +316,7 @@ export function AdminWorkbench({remote,onPasswordChange}:{remote?:AdminRemote;on
     analysis: { section: 'Agenturansicht', title: 'Auswertung', description: 'Veröffentlichte Personen- und Marktwerte vergleichen und prüfen.', index: '02' },
     import: { section: 'Data Pipeline', title: 'Excel-Import', description: 'Quelle einordnen, Spalten verbindlich zuordnen und den nächsten Stand prüfen.', index: '03' },
     configuration: { section: 'Model Studio', title: 'KPI-Konfiguration', description: 'KPI-Modelle bearbeiten, Gewichte prüfen und mit Gültigkeit versionieren.', index: '04' },
+    'sec-view':{section:'SEC-Ansicht',title:'SEC-Ansicht',description:'Persönliche Ansichten und Gruppendurchschnitte ansehen.',index:'08'},
     accounts:{section:'Zugänge',title:'Konten & Rechte',description:'Zugänge, Zuordnungen und Rollen verwalten.',index:'06'},
     privacy:{section:'Datenschutz',title:'Datenschutz & Sicherheit',description:'Anfragen, Aufbewahrung und Zugriffsschutz bearbeiten.',index:'07'},
     history: { section: 'Audit Ledger', title: 'Versionen & Verlauf', description: 'Freigaben und Konfigurationsänderungen lückenlos nachvollziehen.', index: '05' },
@@ -326,6 +327,7 @@ export function AdminWorkbench({remote,onPasswordChange}:{remote?:AdminRemote;on
       <nav aria-label="Admin-Bereiche">{([
         ['overview', 'Übersicht', 'Status & Aufgaben', LayoutDashboard],
         ['analysis', 'Auswertung', 'Personen & Märkte', UsersRound],
+        ...(remote?.secView?([['sec-view','SEC-Ansicht','Personen & Gruppen',Smartphone]] as const):[]),
         ['import', 'Excel-Import', 'Prüfen & freigeben', UploadCloud],
         ['configuration', 'KPI-Konfiguration', 'Modelle & Gewichte', Settings2],
         ['history', 'Versionen & Verlauf', 'Snapshots & Audit', History],
@@ -334,10 +336,11 @@ export function AdminWorkbench({remote,onPasswordChange}:{remote?:AdminRemote;on
       <div className="admin-nav-bottom"><span className="admin-local-dot"><CircleDot size={17} /></span><span><strong>{remote?'Verbunden':'Lokaler Modus'}</strong><small>{remote?'Supabase · geschützter Bereich':'Browser-only · keine Übertragung'}</small></span></div>
       <a className="admin-back" href={remote?'/preview':'/'} aria-label={remote?'Fiktive UI-Vorschau öffnen':'Phone-Ansichten öffnen'} title={remote?'UI-Vorschau':'Phone-Ansichten'}><ArrowLeft size={16} /><span className="admin-back-copy">{remote?'UI-Vorschau':'Phone-Ansichten'}</span><ExternalLink size={14} /></a>
     </aside>
-    <main className={`admin-main admin-page-${tab}`}><header className="admin-top"><div className="admin-title-block"><span className="admin-eyebrow">SEC / Verwaltung</span><h1>{pageMeta.title}</h1><p>{pageMeta.description}</p></div><div className="admin-top-actions"><span className="admin-demo-badge"><i /> {remote?'Veröffentlichte Daten':'Lokale Demo'}</span>{tab !== 'import' && <button className="admin-header-action" onClick={() => setTab('import')}><UploadCloud size={16} /> Neuer Import</button>}</div></header>
+    <main className={`admin-main admin-page-${tab}`}><header className="admin-top"><div className="admin-title-block"><span className="admin-eyebrow">SEC / Verwaltung</span><h1>{pageMeta.title}</h1><p>{pageMeta.description}</p></div><div className="admin-top-actions"><span className="admin-demo-badge"><i /> {remote?'Veröffentlichte Daten':'Lokale Demo'}</span>{tab !== 'import' && tab !== 'sec-view' && <button className="admin-header-action" onClick={() => setTab('import')}><UploadCloud size={16} /> Neuer Import</button>}</div></header>
       {!remote&&<section className="admin-meeting-banner" aria-label="Demo-Daten für die Abstimmung"><details><summary><span className="admin-demo-marker">Demo</span>{MEETING_PEOPLE.length} fiktive SEC · 5 Obergruppen · Stand 24.09.2026<ChevronRight size={14} /></summary><p>Beispieldaten für die Abstimmung. Keine echten Personen oder Auszahlungen. Eigene lokale Versionen bleiben erhalten.</p></details><button className="admin-text-link" onClick={loadDemoImport}>Importbeispiel öffnen <ChevronRight size={15} /></button></section>}
       {notice && <div className="admin-notice" role="status"><Check size={18} />{notice}<button onClick={() => setNotice('')} aria-label="Hinweis schließen"><X size={16} /></button></div>}
       {tab === 'overview' && <AdminOverview imports={imports} configs={configs} source={remote?.source} onOpenImport={() => setTab('import')} onOpenConfiguration={nextGroup => { switchConfig(nextGroup); setTab('configuration'); }} onOpenAnalysis={nextScope => { setAnalysisScope(nextScope); setTab('analysis'); }} />}
+      {tab==='sec-view'&&remote?.secView&&<section className="admin-sec-preview is-fieldforce" aria-label="SEC-Vorschau">{remote.secView}</section>}
       {tab === 'analysis' && <AdminAnalysis initialScope={analysisScope} source={remote?.source} />}
       {tab==='accounts'&&remote?.accounts}
       {tab==='privacy'&&remote?.privacy}

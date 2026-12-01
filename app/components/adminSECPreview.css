@@ -1,0 +1,7 @@
+/* The real SEC renderer stays phone-sized in the centre of the admin workspace. */
+.admin-sec-preview.is-fieldforce { width:100%; max-width:600px; margin:0 auto; border:1px solid #e1e9f4; border-radius:20px; min-height:560px; }
+.admin-sec-preview .sec-personal { padding:8px 0 0; min-height:0; }
+.admin-sec-preview .fieldforce-dashboard .bottom-dock { left:calc(50% + 108px); }
+.admin-sec-preview .supervisor-search input { height:36px; border:0; padding:0; background:transparent; font-size:16px; }
+@media(max-width:1100px) { .admin-sec-preview .fieldforce-dashboard .bottom-dock { left:calc(50% + 32px); } }
+@media(max-width:680px) { .admin-sec-preview .fieldforce-dashboard .bottom-dock { left:50%; } }

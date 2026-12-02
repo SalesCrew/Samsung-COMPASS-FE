@@ -2,7 +2,7 @@ export type RoadmapEntry = { category: string };
 
 /** Start at the first known level; retain later gaps instead of inventing continuity. */
 export function visibleCategoryHistory<T extends RoadmapEntry>(entries:readonly T[]):readonly T[]{
-  const start=entries.findIndex(entry=>['SEC','SEC+','SEC Pro','Bronze','Silber','Gold','0 P.'].includes(entry.category));
+  const start=entries.findIndex(entry=>['SEC','SEC+','SEC Pro','0 P.'].includes(entry.category));
   return start<0?[]:entries.slice(start);
 }
 
@@ -19,7 +19,7 @@ export function categoryTrackWidth(count: number, viewportWidth = CARD_WIDTH, ge
 export function categoryNodePosition(index: number, count: number, category: string, width?:number, geometry:RoadmapGeometry = CATEGORY_ROADMAP) {
   const contentWidth = geometry.nodeSize + Math.max(0, count - 1) * geometry.pitch;
   const left = ((width??categoryTrackWidth(count,CARD_WIDTH,geometry)) - contentWidth) / 2 + index * geometry.pitch;
-  const top = category === 'SEC Pro' || category === 'Gold' ? geometry.proTop : category === 'SEC+' || category === 'Silber' ? geometry.plusTop : geometry.baseTop;
+  const top = category === 'SEC Pro' ? geometry.proTop : category === 'SEC+' ? geometry.plusTop : geometry.baseTop;
   return { left, top };
 }
 

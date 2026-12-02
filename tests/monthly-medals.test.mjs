@@ -13,14 +13,14 @@ test('month awards stay independent of the rolling annual SEC level',()=>{
  const before=structuredClone(history),selected={month:'2026-12',groupId:'HE'};
  const annual=rollingClosing(history,selected),medals=monthlyMedalHistory(history,selected);
  assert.equal(annual.level,'SEC+');assert.equal(annual.points,25);
- assert.equal(medals.at(-1).category,'Gold');assert.equal(medals[0].category,'Silber');
+ assert.equal(medals.at(-1).category,'SEC Pro');assert.equal(medals[0].category,'SEC+');
  assert.deepEqual(history,before);assert.deepEqual(rollingClosing(history,selected),annual);
 });
 
 test('the selected closing always has exactly twelve chronological month medals',()=>{
  const rows=monthlyMedalHistory([{month:'2025-11',points:1},{month:'2026-10',points:3},{month:'2026-11',points:2}],{month:'2026-10',groupId:'IM'});
  assert.equal(rows.length,12);assert.equal(rows[0].month,'2025-11');assert.equal(rows.at(-1).month,'2026-10');
- assert.equal(rows[0].category,'Bronze');assert.equal(rows.at(-1).category,'Gold');assert.equal(rows[1].category,'—');
+ assert.equal(rows[0].category,'SEC');assert.equal(rows.at(-1).category,'SEC Pro');assert.equal(rows[1].category,'—');
 });
 
 test('parallel divisions prefer the current source, while unique former divisions retain their badge',()=>{
@@ -28,8 +28,8 @@ test('parallel divisions prefer the current source, while unique former division
  const levels=[{month:'2026-07',points:3,groupId:'HE',division:'HE',market:'Previous market'},
   {month:'2026-08',points:1,groupId:'DA'},{month:'2026-08',points:2,groupId:'IM'}];
  const rows=monthlyMedalHistory(history,selected,levels);
- assert.equal(rows.at(-1).category,'Silber');assert.equal(rows.at(-1).division,'IM');
- assert.equal(rows.at(-2).category,'Gold');assert.equal(rows.at(-2).division,'HE');assert.equal(rows.at(-2).market,'Previous market');
+ assert.equal(rows.at(-1).category,'SEC+');assert.equal(rows.at(-1).division,'IM');
+ assert.equal(rows.at(-2).category,'SEC Pro');assert.equal(rows.at(-2).division,'HE');assert.equal(rows.at(-2).market,'Previous market');
  const ambiguous=monthlyMedalHistory(history,selected,[...levels,{month:'2026-07',points:1,groupId:'LH'}]);
  assert.equal(ambiguous.at(-2).category,'—');
 });
@@ -42,7 +42,7 @@ test('absence and confirmed pre-start circles retain dashes even when raw source
  ],{month:'2026-08',groupId:'HE'});
  assert.equal(rows.at(-3).category,'—');assert.equal(rows.at(-3).beforeStart,true);
  assert.equal(rows.at(-2).category,'—');assert.equal(rows.at(-2).absence,true);assert.equal(rows.at(-2).points,null);
- assert.equal(rows.at(-1).category,'Silber');
+ assert.equal(rows.at(-1).category,'SEC+');
 });
 
 test('unknown, invalid and ambiguous awards never become a fabricated bronze medal',()=>{
@@ -61,11 +61,11 @@ test('monthly medal labels, colour, geometry, former division and accessibility 
  ]).slice(-3);
  const entries=rows.map(r=>({...r,id:r.month,short:r.month,label:r.month,division:r.division==='LH'?undefined:r.division}));
  const html=renderToStaticMarkup(createElement(CategoryHistoryCard,{groupId:'LH',native:true,monthlyMedals:true,entries,historyPeriod:{fromMonth:'2026-06',throughMonth:'2026-08'}}));
- assert.match(html,/<h3>Monatsmedaillen<\/h3>/);assert.match(html,/tier-gold/);assert.match(html,/tier-silver/);assert.match(html,/tier-bronze/);
- assert.match(html,/2026-06: Gold, 3 Punkte, Division HE/);assert.match(html,/data-history-division="HE"/);
- assert.doesNotMatch(html,/SEC Pro|SEC\+|erfassten Monaten|fehlt ein belegtes SEC-Level/);
+ assert.match(html,/<h3>SEC-Monatsverlauf<\/h3>/);assert.match(html,/tier-gold/);assert.match(html,/tier-silver/);assert.match(html,/tier-bronze/);
+ assert.match(html,/2026-06: SEC Pro, 3 Punkte, Division HE/);assert.match(html,/data-history-division="HE"/);
+ assert.doesNotMatch(html,/erfassten Monaten|fehlt ein belegtes SEC-Level/);
  assert.equal(visibleCategoryHistory([{category:'—'},...entries]).length,3);
- assert.deepEqual(categoryNodePosition(0,3,'Gold'),categoryNodePosition(0,3,'SEC Pro'));
- assert.deepEqual(categoryNodePosition(1,3,'Silber'),categoryNodePosition(1,3,'SEC+'));
- assert.equal(categoryRoadmapPaths([{category:'Gold'},{category:'—'},{category:'Silber'}]).filter(Boolean).length,0);
+ assert(categoryNodePosition(0,3,'SEC Pro').top<categoryNodePosition(0,3,'SEC+').top);
+ assert(categoryNodePosition(0,3,'SEC+').top<categoryNodePosition(0,3,'SEC').top);
+ assert.equal(categoryRoadmapPaths([{category:'SEC Pro'},{category:'—'},{category:'SEC+'}]).filter(Boolean).length,0);
 });

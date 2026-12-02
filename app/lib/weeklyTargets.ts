@@ -1,6 +1,7 @@
 import { groupMetricBlocks, type DASetting, type MetricDefinition, type SECGroup } from './groups.ts';
 import {targetPeriodForStand,type TargetPeriod} from './targetPeriod.ts';
 import { calendarTimeline } from './monthlyClosing.ts';
+import {weeklyStandInMonth} from './weeklyStandDate.ts';
 
 export type WeeklyTarget = MetricDefinition & { target: number | null; actual: number | null; sourceAsOf?:string; sourceUpdatedAt?:string;sourceTargetPeriod?:TargetPeriod|null;comments?:import('./excelComments.ts').CellComment[] };
 export type WeeklyTargetSnapshot = {
@@ -27,7 +28,7 @@ export function activeWeeklyRows<T extends {assignment_id:string;month:string;re
 function deliveredTargets(snapshots: readonly WeeklyTargetSnapshot[], group: SECGroup['id'], setting: DASetting, calendarDay: string) {
   if (!calendarTimeline(calendarDay)) return [];
   return snapshots.filter(snapshot => snapshot.groupId === group && snapshot.setting === setting
-    && snapshot.month === calendarDay.slice(0, 7) && calendarTimeline(snapshot.asOf) && snapshot.asOf.startsWith(snapshot.month + '-')
+    && snapshot.month === calendarDay.slice(0, 7) && weeklyStandInMonth(snapshot.month, snapshot.asOf)
     && Number.isFinite(Date.parse(snapshot.updatedAt))
     && snapshot.asOf <= calendarDay && (snapshot.replayAvailableOn??snapshot.updatedAt.slice(0, 10)) <= calendarDay);
 }

@@ -3,6 +3,16 @@ import test from 'node:test';
 import { currentTargets, targetAchievement, targetProgressHistory, weeklyTargetFixtures } from '../app/lib/weeklyTargets.ts';
 import { closingFixtures, latestReport } from '../app/lib/monthlyClosing.ts';
 
+test('a published December opening stand dated November 30 is visible only in its campaign month',()=>{
+  const [basis]=weeklyTargetFixtures('IM');
+  const december={...basis,month:'2026-12',asOf:'2026-11-30',updatedAt:'2026-12-01T10:00:00Z'};
+  assert.equal(currentTargets([december],'IM','full','2026-11-30'),null);
+  assert.equal(currentTargets([december],'IM','full','2026-12-02').asOf,'2026-11-30');
+  assert.deepEqual(targetProgressHistory([december],'IM','full','2026-12-02',basis.metrics[0].key).map(r=>r.asOf),['2026-11-30']);
+  const january={...basis,month:'2027-01',asOf:'2026-12-28',updatedAt:'2027-01-01T10:00:00Z'};
+  assert.equal(currentTargets([december,january],'IM','full','2027-01-02').asOf,'2026-12-28');
+});
+
 test('weekly goals select the current calendar month independently of published closings', () => {
   const source = weeklyTargetFixtures('HE');
   const current = currentTargets(source, 'HE', 'full', '2026-10-12');
@@ -33,7 +43,7 @@ test('target basis has no invented actuals and unavailable or invalid dates stay
   assert.ok(basis.metrics.every(metric => metric.actual === null && metric.target !== null));
   assert.equal(currentTargets([], 'HE', 'full', '2026-10-12'), null);
   assert.equal(currentTargets(source, 'HE', 'full', '2026-02-30'), null);
-  const invalid = [{ ...source[1], asOf: '2026-10-32' }, { ...source[1], updatedAt: 'invalid' }, { ...source[1], asOf: '2026-09-30' }];
+  const invalid = [{ ...source[1], asOf: '2026-10-32' }, { ...source[1], updatedAt: 'invalid' }, { ...source[1], asOf: '2026-09-24' }];
   assert.equal(currentTargets(invalid, 'HE', 'full', '2026-10-12'), null);
 });
 

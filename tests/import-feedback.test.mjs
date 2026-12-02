@@ -53,7 +53,9 @@ test('period, phase, identity, empty values and request failures lead to the rel
  assert.match(explainImportFailure('Ungültige Excel-XML-Struktur.').solution,/neue .xlsx-Datei/);
  assert.match(explainImportFailure('Importvorschau ist abgelaufen. Datei erneut wählen.').solution,/erneut/);
  assert.doesNotMatch(explainImportFailure('TypeError: secret internal diagnostics').title,/secret|TypeError/);
- assert.ok(contextProblems('2026-10','2026-11-01','WEEKLY_PROGRESS',sheet,'2026-11-11').some(p=>p.target==='asOf'));
+ assert.deepEqual(contextProblems('2026-12','2026-11-30','TARGET_INITIALIZATION',sheet,'2026-12-02'),[]);
+ assert.ok(contextProblems('2026-12','2026-11-24','WEEKLY_PROGRESS',sheet,'2026-12-02').some(p=>p.target==='asOf'));
+ assert.ok(contextProblems('2026-12','2026-11-30','MONTH_FINALIZATION',undefined,'2026-12-02').some(p=>p.target==='asOf'));
  assert.ok(contextProblems('2026-11','2026-11-31','WEEKLY_PROGRESS',sheet,'2026-11-11').some(p=>p.target==='asOf'));
  assert.ok(contextProblems('2026-11','2026-11-12','WEEKLY_PROGRESS',sheet,'2026-11-11').some(p=>/Zukunft/.test(p.title)));
  assert.deepEqual(contextProblems('2026-11','2026-11-01','WEEKLY_PROGRESS',sheet,'2026-11-11'),[]);

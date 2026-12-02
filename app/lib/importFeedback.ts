@@ -1,4 +1,5 @@
 import {readTargetPeriod,validISODate} from './targetPeriod.ts';
+import {weeklyStandInMonth} from './weeklyStandDate.ts';
 import type { AdminMetric, ImportPhase, SheetPreview, SourceColumnMapping } from './admin.ts';
 import { closingDefinitions, closingMappings } from './closingImport.ts';
 import type { SECGroup } from './groups.ts';
@@ -62,7 +63,8 @@ export function explainImportIssue(issue: ImportIssue, ctx: FeedbackContext): Im
   const result = (title: string, solution: string, nextTarget = target): ImportProblem => ({ title, solution, target: nextTarget, location });
   if (/Pflichtzuordnung fehlt/.test(msg)) return result(`${label}: Excel-Spalte fehlt.`, `Wähle in diesem Feld die Excel-Spalte für „${label}“. Fehlt sie in der Datei, ergänze sie in Excel, speichere die Datei und wähle sie erneut aus.`);
   if (/Kampagnenmonat/.test(msg)) return result('Der Berichtsmonat passt nicht zum Zielmonat der Datei.', 'Wähle den im Dateikopf genannten Zielmonat. Der Zielzeitraum darf über Monatsgrenzen gehen; der Datenstand bleibt das tatsächliche Erfassungsdatum.', 'month');
-  if (/EDI-Zeitraum/.test(msg)) return /Monat/.test(msg) ? result('Der Berichtsmonat passt nicht zur Datei.', 'Wähle unter „Berichtsmonat“ den Monat aus dem EDI-Zeitraum im Kopf der Excel-Datei. Prüfe danach die Daten erneut.', 'month') : result('Der Datenstand passt nicht zur Datei.', 'Wähle unter „Datenstand“ das Enddatum des EDI-Zeitraums im Kopf der Excel-Datei. Prüfe danach die Daten erneut.', 'asOf');
+  if (/Berichtsmonat|gewählte Monat/.test(msg) && /Kampagnenmonat|EDI-Zeitraum/.test(msg)) return result('Der Berichtsmonat passt nicht zur Datei.', 'Wähle den Monat aus dem Kampagnennamen im Excel-Kopf.', 'month');
+  if (/EDI-Zeitraum|EDI Data period/.test(msg)) return result('Der Datenstand passt nicht zur Datei.', /braucht die Datei/.test(msg) ? 'Für eine Woche über den Monatswechsel muss die Datei den Kampagnenmonat und die Zeile „EDI Data period“ enthalten.' : 'Übernimm als Datenstand das Enddatum aus der Excel-Zeile „EDI Data period“.', 'asOf');
   if (/Wochenliste darf|Pivot Liste ist ein Monatsabschluss/.test(msg)) return result('Datei und Importphase passen nicht zusammen.', 'Für eine Wochenliste wähle „Weekly Progress“, für eine reine Zielbasis „Monatsstart · Targets“. Für einen Monatsabschluss wähle das Blatt „Pivot Liste“ und die Phase „Monatsabschluss“.', 'phase');
   if (/Targetbasis enthält/.test(msg)) return result('Die Datei enthält bereits verkaufte Mengen oder andere Istwerte.', 'Wähle die Phase „Weekly Progress“, wenn du den Wochenstand importieren möchtest. Für eine reine Zielbasis verwende eine Datei ohne Istwerte.', 'phase');
   if (/Quellspalte ist mehrfach|Spaltenkonflikt/.test(msg)) return result(issue.column ? `Spalte ${issue.column} ist mehrfach zugeordnet.` : 'Eine Excel-Spalte wird mehrfach verwendet.', 'Jeder Wert braucht eine eigene Quellspalte. Korrigiere die markierten Zuordnungen.');
@@ -82,8 +84,9 @@ export function contextProblems(month: string, asOf: string, phase: ImportPhase,
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) problems.push({ title: 'Der Berichtsmonat fehlt.', solution: 'Wähle den Monat, zu dem die Excel-Daten gehören.', target: 'month' });
   const date = new Date(asOf + 'T12:00:00Z');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf) || !Number.isFinite(date.valueOf()) || date.toISOString().slice(0,10) !== asOf) problems.push({ title: 'Ein gültiger Datenstand fehlt.', solution: 'Wähle das Datum, bis zu dem die Werte in der Datei erfasst wurden.', target: 'asOf' });
-  else if (!asOf.startsWith(month)) problems.push({ title: 'Datenstand und Berichtsmonat passen nicht zusammen.', solution: 'Wähle einen Datenstand innerhalb des Berichtsmonats. Maßgeblich ist der Zeitraum in der Excel-Datei.', target: 'asOf' });
   else if (asOf > today) problems.push({ title: 'Der Datenstand liegt in der Zukunft.', solution: 'Wähle das tatsächliche Erfassungsdatum aus der Excel-Datei. Zukünftige Datenstände können nicht importiert werden.', target: 'asOf' });
+  else if (phase === 'MONTH_FINALIZATION' && asOf.slice(0,7) !== month) problems.push({ title: 'Der Datenstand passt nicht zum Monatsabschluss.', solution: 'Wähle für den Monatsabschluss ein Datum im Berichtsmonat.', target: 'asOf' });
+  else if (phase !== 'MONTH_FINALIZATION' && !problems.length && !weeklyStandInMonth(month, asOf)) problems.push({ title: 'Der Datenstand passt nicht zu den Wochen des Berichtsmonats.', solution: 'Übernimm das Enddatum aus der Excel-Zeile „EDI Data period“ und prüfe den Kampagnenmonat im Excel-Kopf.', target: 'asOf' });
   if (sheet && /pivot[\s_-]*liste/i.test(sheet.name) !== (phase === 'MONTH_FINALIZATION')) problems.push(explainImportIssue({ row: 0, message: 'Pivot Liste ist ein Monatsabschluss.' }, { sheet, mappings: [], metrics: [] }));
   return problems;
 }
@@ -104,7 +107,8 @@ export function explainImportFailure(message: string): ImportProblem {
   if (/abgelaufen.*Datei|Importvorschau.*abgelaufen/.test(message)) return problem('Die Dateivorschau ist abgelaufen.', 'Wähle dieselbe Excel-Datei oben erneut aus. Die Vorschau ist nach 20 Minuten oder einem Serverneustart nicht mehr verfügbar. Prüfe danach die Zuordnung erneut.');
   if (/Arbeitsblatt fehlt/.test(message)) return problem('Es ist kein gültiges Arbeitsblatt ausgewählt.', 'Wähle oben unter „Arbeitsblatt“ das Blatt mit den Importdaten. Für Monatsabschlüsse verwende „Pivot Liste“.', 'sheet');
   if (/Obergruppe|Konfiguration passt/.test(message)) return problem('Die Obergruppe oder Zuordnung passt nicht zur Datei.', 'Wähle die Division aus der Excel-Datei, z. B. HE oder IM. Prüfe bei HA / DA auch das DA-Setting. Prüfe die Daten danach erneut.', 'group');
-  if (/Berichtsmonat|Datenstichtag|Datenstand/.test(message)) return problem('Bitte prüfe Monat und Datenstand.', 'Wähle den Monat aus der Datei und einen gültigen Datenstand innerhalb dieses Monats. Das Datum darf nicht in der Zukunft liegen.', 'asOf');
+  if (/Datenstand im Berichtsmonat/.test(message)) return problem('Der Datenstand passt nicht zum Monatsabschluss.', 'Wähle für den Monatsabschluss ein Datum im Berichtsmonat.', 'asOf');
+  if (/Berichtsmonat|Datenstichtag|Datenstand/.test(message)) return problem('Bitte prüfe Monat und Datenstand.', 'Wähle den Kampagnenmonat aus der Datei und das Enddatum aus „EDI Data period“. Das Datum darf nicht in der Zukunft liegen.', 'asOf');
   if (/Pivot Liste|Importphase|Wochenliste/.test(message)) return explainImportIssue({ row: 0, message: 'Pivot Liste ist ein Monatsabschluss.' }, { mappings: [], metrics: [] });
   if (/anmelden|Sitzung/.test(message)) return problem('Deine Anmeldung ist abgelaufen.', 'Melde dich erneut an und wähle die Excel-Datei nochmals aus. Bereits veröffentlichte Daten bleiben erhalten.');
   if (/Rechte|freigeschaltet|deaktiviert|zweiten Faktor|Passwort ändern/.test(message)) return problem('Dieser Import ist für deinen Zugang noch nicht freigegeben.', 'Prüfe deine Anmeldung und die gewählte Division. Bitte einen Administrator, deinen Zugang bzw. die Berechtigung für diese Division zu prüfen.');

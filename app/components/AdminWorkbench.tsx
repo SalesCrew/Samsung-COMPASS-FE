@@ -384,7 +384,7 @@ export function AdminWorkbench({remote,onPasswordChange}:{remote?:AdminRemote;on
                   setImportSetting(next);
                   resetImportModel('DA', next);
                 }} options={DA_SETTINGS.map(item => ({ value: item.value, label: item.label }))} /></label> : null}
-                {remote&&<label id={importFieldId('asOf')}>Datenstand<AdminDatePicker ariaLabel="Datenstand" value={asOf} onChange={setAsOf}/><ImportFieldFeedback problems={importProblems} field="asOf" /></label>}
+                {remote&&<label id={importFieldId('asOf')}>Datenstand<AdminDatePicker ariaLabel="Datenstand" value={asOf} onChange={value=>{setAsOf(value);setError('');}}/>{phase!=='MONTH_FINALIZATION'&&<small className="admin-muted">Enddatum aus der Excel-Zeile „EDI Data period“. Bei einer Woche über den Monatswechsel kann es außerhalb des Berichtsmonats liegen.</small>}<ImportFieldFeedback problems={importProblems} field="asOf" /></label>}
                 {remote&&phase!=='MONTH_FINALIZATION'&&<>
                   <label id={importFieldId('targetFrom')}>Zielzeitraum von<AdminDatePicker allowEmpty ariaLabel="Zielzeitraum von" value={targetFrom} onChange={setTargetFrom}/><ImportFieldFeedback problems={importProblems} field="targetFrom"/></label>
                   <label id={importFieldId('targetThrough')}>Zielzeitraum bis<AdminDatePicker allowEmpty ariaLabel="Zielzeitraum bis" value={targetThrough} onChange={setTargetThrough}/><small className="admin-muted">Optionaler Hinweis für die SEC. Die Monatsziele bleiben den ganzen Monat sichtbar. Ohne Zeitraum beide Felder leer lassen.</small><ImportFieldFeedback problems={importProblems} field="targetThrough"/></label>

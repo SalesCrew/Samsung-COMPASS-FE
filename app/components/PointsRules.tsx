@@ -14,14 +14,13 @@ export function PointsRules({ group, onClose }: { group: SECGroup; onClose: () =
       </header>
       <div className="dashboard-filter-body points-rules-body">
         <h3>Punkte pro Monat</h3>
-        <p className="rules-intro">{group.id === 'LH' ? 'Closing-Referenz: 85% Leistung (je 50% HE/IM) + 15% Softbonus; Freigabe offen.' : 'Monatsleistung: 85% Sell-out + 15% Softbonus.'} Für Punkte müssen beide Werte die jeweilige Schwelle erreichen.</p>
+        <p className="rules-intro">{group.id === 'LH' ? 'Closing-Referenz: 85% Leistung (je 50% HE/IM) + 15% Softbonus; Freigabe offen.' : 'Monatsleistung: 85% Sell-out + 15% Softbonus.'} Für SEC+ und SEC Pro müssen beide Werte die Schwelle erreichen.</p>
         <div className="monthly-rules-list">
           {MONTHLY_POINTS_RULES.map(rule => <article className="points-rule" key={rule.label}>
             <div className="rule-value"><strong>{rule.points}</strong><span>{rule.points === 1 ? 'Punkt' : 'Punkte'}</span></div>
-            <div className="rule-copy"><h4>{rule.label}</h4><p>Sell-out <b>{rule.sellout}</b> deines Ziels<br /><span>UND</span> Softbonus <b>{rule.softbonus}</b></p></div>
+            <div className="rule-copy"><h4>{rule.label}</h4><p>Sell-out <b>{rule.sellout}</b> deines Ziels<br /><span>{rule.joiner}</span> Softbonus <b>{rule.softbonus}</b></p></div>
           </article>)}
         </div>
-        <p className="rules-exception">Wenn nur einer der beiden Werte unter 90% liegt, ist die Punktevergabe noch nicht geklärt.</p>
         <h3>Deine Jahreskategorie</h3>
         <p className="rules-intro">Die Summe deiner Monatspunkte aus den letzten 12 Monaten bis zum gewählten Abschluss. Der Stand rollt mit jedem neuen Monat weiter.</p>
         <dl className="annual-rules-list">

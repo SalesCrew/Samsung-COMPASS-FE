@@ -31,3 +31,13 @@ test('real ST closings are not labelled Demo; synthetic ones still are',()=>{
  assert.doesNotMatch(live,/Demo/);
  assert.match(render(st),/softbonus-overview-context"><span>Qualitative Leistung<\/span><span>[^<]+<i aria-hidden="true"><\/i>Demo<\/span>/);
 });
+
+const {PointsRules}=await import(await loadComponent(new URL('../app/components/PointsRules.tsx',import.meta.url)));
+const {SEC_GROUPS}=await import('../app/lib/groups.ts');
+
+test('the points info states the confirmed rule: one value below 90 % is SEC, 95 % counts for SEC Pro',()=>{
+ const html=renderToStaticMarkup(createElement(PointsRules,{group:SEC_GROUPS.find(g=>g.id==='IM'),onClose(){}}));
+ assert.match(html,/<h4>SEC<\/h4><p>Sell-out <b>&lt; 90%<\/b> deines Ziels<br\/><span>ODER<\/span> Softbonus <b>&lt; 90%<\/b>/);
+ assert.match(html,/<h4>SEC Pro<\/h4><p>Sell-out <b>≥ 95%<\/b> deines Ziels<br\/><span>UND<\/span> Softbonus <b>≥ 95%<\/b>/);
+ assert.doesNotMatch(html,/noch nicht geklärt|Gold|Silber|Bronze/);
+});

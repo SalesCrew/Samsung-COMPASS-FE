@@ -12,8 +12,8 @@ export function performanceTier(group: SECGroup['id'], sellout: number | null, s
   if (group === 'ST') return softbonus >= 95 ? 'gold' : softbonus >= 90 ? 'silver' : 'bronze';
   if (sellout! >= 95 && softbonus >= 95) return 'gold';
   if (sellout! >= 90 && softbonus >= 90) return 'silver';
-  if (sellout! < 90 && softbonus < 90) return 'bronze';
-  return 'unresolved';
+  // Confirmed by Isabella on 07.12.2026: one value below 90 % is enough for 1 point.
+  return 'bronze';
 }
 
 /** A month's SEC level follows its awarded points, including documented source corrections. */
@@ -126,12 +126,11 @@ export const GROUP_GAPS: Record<SECGroup['id'], readonly string[]> = {
   ST: ['Sind die Kriterien 35/25/15/25 % aus Juni 2026 weiterhin gültig?', 'Gelten Jahrespunkte/Kategorien und gibt es eine Geldprämie? Meeting und Closing widersprechen sich.'],
 };
 
-// Display the supplied rules literally. In particular, do not infer a Bronze
-// fallback when only one of Sell-out / Softbonus is below 90%.
+// Confirmed rule (07.12.2026): ≥ 95 % counts for SEC Pro; one value below 90 % gives 1 point.
 export const MONTHLY_POINTS_RULES = [
-  { label: 'SEC', points: 1, sellout: '< 90%', softbonus: '< 90%' },
-  { label: 'SEC+', points: 2, sellout: '≥ 90%', softbonus: '≥ 90%' },
-  { label: 'SEC Pro', points: 3, sellout: '≥ 95%', softbonus: '≥ 95%' },
+  { label: 'SEC', points: 1, sellout: '< 90%', softbonus: '< 90%', joiner: 'ODER' },
+  { label: 'SEC+', points: 2, sellout: '≥ 90%', softbonus: '≥ 90%', joiner: 'UND' },
+  { label: 'SEC Pro', points: 3, sellout: '≥ 95%', softbonus: '≥ 95%', joiner: 'UND' },
 ] as const;
 
 export const ANNUAL_CATEGORY_RULES = [

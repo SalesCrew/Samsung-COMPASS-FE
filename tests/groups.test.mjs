@@ -38,7 +38,7 @@ test('medal colors follow the supplied monthly rules without inventing the mixed
   assert.equal(performanceTier('HE', 98, 100), 'gold');
   assert.equal(performanceTier('DA', 92, 94), 'silver');
   assert.equal(performanceTier('IM', 88, 89), 'bronze');
-  assert.equal(performanceTier('LH', 94, 85), 'unresolved');
+  assert.equal(performanceTier('LH', 94, 85), 'bronze');assert.equal(performanceTier('HE', 95, 95), 'gold');
   assert.equal(performanceTier('HE', null, 100), 'unavailable');
   assert.equal(performanceTier('ST', null, 96), 'gold');
   assert.equal(premiumModel('LH').detail, 'Leistung: 50% HE · 50% IM');

@@ -16,6 +16,11 @@ export function performanceTier(group: SECGroup['id'], sellout: number | null, s
   return 'unresolved';
 }
 
+/** A month's SEC level follows its awarded points, including documented source corrections. */
+export function monthLevelLabel(points: number | null): 'SEC Pro' | 'SEC+' | 'SEC' | null {
+  return points === 3 ? 'SEC Pro' : points === 2 ? 'SEC+' : points === 1 ? 'SEC' : null;
+}
+
 export const TIER_LABELS: Record<PerformanceTier, string> = {
   gold: 'Gold', silver: 'Silber', bronze: 'Bronze', unresolved: 'Kategorie offen', unavailable: 'Noch kein Ergebnis',
 };
@@ -124,9 +129,9 @@ export const GROUP_GAPS: Record<SECGroup['id'], readonly string[]> = {
 // Display the supplied rules literally. In particular, do not infer a Bronze
 // fallback when only one of Sell-out / Softbonus is below 90%.
 export const MONTHLY_POINTS_RULES = [
-  { label: 'Bronze', points: 1, sellout: '< 90%', softbonus: '< 90%' },
-  { label: 'Silber', points: 2, sellout: '≥ 90%', softbonus: '≥ 90%' },
-  { label: 'Gold', points: 3, sellout: '≥ 95%', softbonus: '≥ 95%' },
+  { label: 'SEC', points: 1, sellout: '< 90%', softbonus: '< 90%' },
+  { label: 'SEC+', points: 2, sellout: '≥ 90%', softbonus: '≥ 90%' },
+  { label: 'SEC Pro', points: 3, sellout: '≥ 95%', softbonus: '≥ 95%' },
 ] as const;
 
 export const ANNUAL_CATEGORY_RULES = [

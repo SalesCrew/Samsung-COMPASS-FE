@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Info, Trophy } from 'lucide-react';
 import { ANNUAL_MAXIMUM, annualDots, annualCategory, categoryRailPosition, leaderboardState, secLevelTier } from '../lib/annual';
-import { TIER_LABELS } from '../lib/groups';
 import type {OwnRanking} from '../lib/secApi';
 export { CategoryHistoryCard, type CategoryEntry } from './CategoryHistoryCard';
 
@@ -20,7 +19,7 @@ export function AnnualPointsCard({ points, onOpenRules, rulesOpen, flow = false,
         <div aria-hidden="true">{annualDots(points).map((dot, index) => <span key={index} className={`constellation-dot${dot.inactive ? ' is-inactive' : ''}${dot.current ? ' is-current' : ''}${dot.previous ? ' is-previous' : ''}${dot.third ? ' is-third' : ''}`} style={{ '--dot-angle': `${dot.angle}deg`, '--dot-size': `${dot.size}px` } as CSSProperties} />)}</div>
         <div className="constellation-copy">
           <div className="points-total"><strong>{points}</strong><span>/ {ANNUAL_MAXIMUM}</span></div>
-          <p>{incomplete?'Bekannte Punkte':'Punkte · 12 Monate'}</p><em>{level?`${level} · ${TIER_LABELS[tier]}`:'SEC-Level noch offen'}</em>{incomplete&&<small>{knownMonths} von 12 Monaten</small>}
+          <p>{incomplete?'Bekannte Punkte':'Punkte · 12 Monate'}</p><em>{level??'SEC-Level noch offen'}</em>{incomplete&&<small>{knownMonths} von 12 Monaten</small>}
         </div>
       </div>
       <div className="level-rail" aria-label={incomplete?'SEC-Level-Grenzen':`SEC-Level-Fortschritt: ${points} Punkte; SEC bis 20, SEC+ ab 21, SEC Pro ab 32`}>

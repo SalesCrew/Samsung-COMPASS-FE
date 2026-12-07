@@ -1,5 +1,5 @@
 import { rollingClosing, type GroupId, type LevelHistoryEntry, type MonthlyReport, type PointHistoryEntry } from './monthlyClosing.ts';
-import type { PerformanceTier } from './groups.ts';
+import { monthLevelLabel, type PerformanceTier } from './groups.ts';
 
 export type MonthlyMedal = {
   month: string; points: number | null; tier: PerformanceTier; category: string;
@@ -17,7 +17,7 @@ export function monthlyMedalHistory(history: readonly PointHistoryEntry[], selec
     const row = own.length === 1 ? own[0] : own.length === 0 && candidates.length === 1 ? candidates[0] : undefined;
     const points = row && !row.participation ? row.points : null;
     const tier = selected.groupId === 'ST' ? 'unavailable' : points === 3 ? 'gold' : points === 2 ? 'silver' : points === 1 ? 'bronze' : 'unavailable';
-    const category = tier === 'gold' ? 'SEC Pro' : tier === 'silver' ? 'SEC+' : tier === 'bronze' ? 'SEC' : points === 0 && selected.groupId !== 'ST' ? '0 P.' : '—';
+    const category = (tier === 'unavailable' ? null : monthLevelLabel(points)) ?? (points === 0 && selected.groupId !== 'ST' ? '0 P.' : '—');
     return { month, points, tier, category, division: row?.division ?? row?.groupId, market: row?.market,
       absence: row?.participation === 'absent', beforeStart: row?.participation === 'not-started' };
   });

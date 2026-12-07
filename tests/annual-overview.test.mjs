@@ -15,7 +15,7 @@ const render=(component,props)=>renderToStaticMarkup(createElement(component,pro
 
 test('the large ring uses the rolling SEC level and ignores a different monthly medal',()=>{
  const html=render(AnnualPointsCard,{points:26,currentLevel:'SEC+',tier:'gold',month:'September 2026',onOpenRules(){}});
- assert.match(html,/points-card tier-silver/);assert.match(html,/SEC\+ · Silber/);
+ assert.match(html,/points-card tier-silver/);assert.match(html,/<em>SEC\+<\/em>/);assert.doesNotMatch(html,/Silber/);
  assert.doesNotMatch(html,/tier-gold|Gold|September 2026/);
  for(const [points,tier]of [[0,'bronze'],[20,'bronze'],[21,'silver'],[31,'silver'],[32,'gold'],[36,'gold']]){
   assert.match(render(AnnualPointsCard,{points,onOpenRules(){}}),new RegExp('points-card tier-'+tier));

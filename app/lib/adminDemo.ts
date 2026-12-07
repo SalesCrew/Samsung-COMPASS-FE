@@ -68,7 +68,7 @@ function snapshot(group: SECGroup['id'], month: string, day: string, phase: Impo
     mapping: Object.fromEntries(source.mappings.map(item => [item.column, `${item.dataset}.${item.field}`])),
     columnMappings: source.mappings, datasets, splitCategories: defaultSplitCategories(group),
     changed: datasets.map(dataset => IMPORT_DATASETS.find(item => item.id === dataset)!.label),
-    carried: phase === 'WEEKLY_PROGRESS' ? ['Zielbasis vom Monatsstart; MTD-Snapshot ersetzt den vorherigen Stand'] : [],
+    carried: phase === 'WEEKLY_PROGRESS' ? ['MTD-Snapshot ersetzt den vorherigen Stand des Monats'] : [],
   };
 }
 

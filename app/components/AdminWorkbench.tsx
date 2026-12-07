@@ -53,6 +53,9 @@ const PHASES: { value: ImportPhase; label: string; explanation: string }[] = [
   { value: 'WEEKLY_PROGRESS', label: 'Weekly Progress', explanation: 'Kumulierter Monatsstand, nicht addierbare Wochenwerte.' },
   { value: 'MONTH_FINALIZATION', label: 'Monatsabschluss', explanation: 'Tracker und Closing gegebenenfalls getrennt prüfen.' },
 ];
+/** New-month trackers already carry sold units, so a new month starts with Weekly Progress.
+ * The target-only phase stays labelled for imports saved before this change. */
+const SELECTABLE_PHASES = PHASES.filter(item => item.value !== 'TARGET_INITIALIZATION');
 const freshId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const localDate = () => new Date().toISOString().slice(0, 10);
 const parseStored = <T,>(key: string): T[] => { try { const value = JSON.parse(localStorage.getItem(key) ?? '[]'); return Array.isArray(value) ? value : []; } catch { return []; } };
@@ -397,7 +400,7 @@ export function AdminWorkbench({remote,onPasswordChange,initialTab}:{remote?:Adm
                   const next = value as ImportPhase;
                   setPhase(next);
                   resetImportModel(importGroup, importSetting, next, subtype);
-                }} options={PHASES.map(item => ({ value: item.value, label: item.label, description: item.explanation }))} /><ImportFieldFeedback problems={importProblems} field="phase" /></label>
+                }} options={SELECTABLE_PHASES.map(item => ({ value: item.value, label: item.label, description: item.explanation }))} /><ImportFieldFeedback problems={importProblems} field="phase" /></label>
                 <label className="admin-scope-subtype">Dateityp<AdminSelect ariaLabel="Dateityp" value={subtype} onChange={value => {
                   const next = value;
                   setSubtype(next);

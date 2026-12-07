@@ -59,6 +59,8 @@
 .fieldforce-dashboard .current-targets-heading { flex-wrap: wrap; gap: 6px 12px; }
 .fieldforce-dashboard .current-targets-heading h2 { font-size: 18px; }
 .fieldforce-dashboard .current-targets-cadence { margin-left: auto; }
+.fieldforce-dashboard .current-targets-switch { margin-top: 10px; padding: 3px; gap: 2px; border-radius: 11px; }
+.fieldforce-dashboard .current-targets-switch button { min-height: 36px; padding: 6px 14px; font-size: 13px; border-radius: 9px; }
 .fieldforce-dashboard .current-target-row { min-height: 56px; }
 .fieldforce-dashboard .current-target-row > svg { width: 16px; height: 16px; }
 .fieldforce-dashboard .weekly-target-history { font-size: 12px; }

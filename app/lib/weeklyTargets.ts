@@ -1,6 +1,6 @@
 import { groupMetricBlocks, type DASetting, type MetricDefinition, type SECGroup } from './groups.ts';
 import {targetPeriodForStand,type TargetPeriod} from './targetPeriod.ts';
-import { calendarTimeline } from './monthlyClosing.ts';
+import { calendarTimeline, previousMonth } from './monthlyClosing.ts';
 import {weeklyStandInMonth} from './weeklyStandDate.ts';
 
 export type WeeklyTarget = MetricDefinition & { target: number | null; actual: number | null; sourceAsOf?:string; sourceUpdatedAt?:string;sourceTargetPeriod?:TargetPeriod|null;comments?:import('./excelComments.ts').CellComment[] };
@@ -24,17 +24,20 @@ export function activeWeeklyRows<T extends {assignment_id:string;month:string;re
  return [...active.values()];
 }
 
-/** Weekly deliveries replace the cumulative month-to-date snapshot; never sum them. */
-function deliveredTargets(snapshots: readonly WeeklyTargetSnapshot[], group: SECGroup['id'], setting: DASetting, calendarDay: string) {
+/** Weekly deliveries replace the cumulative month-to-date snapshot; never sum them.
+ * `month` defaults to the calendar month; the previous month shows its last stand
+ * delivered by the calendar day, including a final tracker published after month end. */
+function deliveredTargets(snapshots: readonly WeeklyTargetSnapshot[], group: SECGroup['id'], setting: DASetting, calendarDay: string, month = calendarDay.slice(0, 7)) {
   if (!calendarTimeline(calendarDay)) return [];
+  if (month !== calendarDay.slice(0, 7) && month !== previousMonth(calendarDay.slice(0, 7))) return [];
   return snapshots.filter(snapshot => snapshot.groupId === group && snapshot.setting === setting
-    && snapshot.month === calendarDay.slice(0, 7) && weeklyStandInMonth(snapshot.month, snapshot.asOf)
+    && snapshot.month === month && weeklyStandInMonth(snapshot.month, snapshot.asOf)
     && Number.isFinite(Date.parse(snapshot.updatedAt))
     && snapshot.asOf <= calendarDay && (snapshot.replayAvailableOn??snapshot.updatedAt.slice(0, 10)) <= calendarDay);
 }
 
-export function currentTargets(snapshots: readonly WeeklyTargetSnapshot[], group: SECGroup['id'], setting: DASetting, calendarDay: string) {
-  const ordered=deliveredTargets(snapshots, group, setting, calendarDay)
+export function currentTargets(snapshots: readonly WeeklyTargetSnapshot[], group: SECGroup['id'], setting: DASetting, calendarDay: string, month = calendarDay.slice(0, 7)) {
+  const ordered=deliveredTargets(snapshots, group, setting, calendarDay, month)
     .sort((a, b) => b.asOf.localeCompare(a.asOf) || Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
   if(!ordered.length)return null;
   if(group!=='LH'){const current=ordered[0],period=targetPeriodForStand(current,ordered);return period&&!current.targetPeriod?{...current,targetPeriod:period}:current;}
@@ -50,9 +53,9 @@ export function targetAchievement(actual: number | null, target: number | null) 
 }
 
 /** One active revision per dated MTD stand, ordered chronologically for the selected goal. */
-export function targetProgressHistory(snapshots: readonly WeeklyTargetSnapshot[], group: SECGroup['id'], setting: DASetting, calendarDay: string, key: string) {
+export function targetProgressHistory(snapshots: readonly WeeklyTargetSnapshot[], group: SECGroup['id'], setting: DASetting, calendarDay: string, key: string, month = calendarDay.slice(0, 7)) {
   const dates = new Map<string, WeeklyTargetSnapshot>();
-  for (const snapshot of deliveredTargets(snapshots, group, setting, calendarDay)) {
+  for (const snapshot of deliveredTargets(snapshots, group, setting, calendarDay, month)) {
     if(group==='LH'&&!snapshot.metrics.some(m=>m.key===key))continue;
     const existing = dates.get(snapshot.asOf);
     if (!existing || Date.parse(snapshot.updatedAt) > Date.parse(existing.updatedAt)) dates.set(snapshot.asOf, snapshot);

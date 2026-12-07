@@ -13,6 +13,8 @@
 .sec-access-card a { color:#0651bb; font-size:12px; text-decoration:none; }
 .sec-access-card .sec-access-error { color:#a74321; }
 .sec-access-card .sec-access-success { color:#147d57; }
+.sec-access-card .sec-access-link { height:auto; padding:2px 0; justify-self:start; background:none; color:#0651bb; font-size:13px; font-weight:500; }
+.sec-access-card .sec-access-button { display:flex; align-items:center; justify-content:center; height:42px; border-radius:9px; background:#0651bb; color:#fff; font-size:14px; font-weight:550; }
 .sec-account-bar { display:flex; align-items:center; gap:20px; padding:16px 24px; border-bottom:1px solid #e7edf7; background:#fff; color:#07152f; font-size:13px; }
 .sec-account-bar > a:first-child { margin-right:auto; font-size:16px; color:#07152f; text-decoration:none; }
 .sec-account-bar > a { color:#596b8d; text-decoration:none; }

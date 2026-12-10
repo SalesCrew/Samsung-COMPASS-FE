@@ -10,16 +10,20 @@ import { PerformanceChart } from './PerformanceChart';
 import { ClosingMetricExplorer } from './ClosingMetricExplorer';
 import { KPIReleaseCountdown } from './KPIReleaseCountdown';
 import { CurrentMonthTargets } from './CurrentMonthTargets';
+import { SalesRaceTracker } from './SalesRaceTracker';
+import type { SalesRace } from '../lib/salesRace';
 import type { WeeklyTargetSnapshot } from '../lib/weeklyTargets';
-export function MonthlyDashboard({ group, report, reports, pointHistory, levelHistory, premiumHistory, filters, calendarDay, targetSnapshots, unread, latestUnread, onDetails, onLatest, onOpenRules, rulesOpen, onTargetsView, realData=false, ranking }: {
+export function MonthlyDashboard({ group, report, reports, pointHistory, levelHistory, premiumHistory, filters, calendarDay, targetSnapshots, unread, latestUnread, onDetails, onLatest, onOpenRules, rulesOpen, onTargetsView, realData=false, ranking, salesRaces=[] }: {
   group: SECGroup; report: MonthlyReport | null; reports: readonly MonthlyReport[]; filters: DashboardFilters; calendarDay: string;
   targetSnapshots: readonly WeeklyTargetSnapshot[]; unread: boolean; latestUnread: MonthlyReport | null; onDetails: () => void; onLatest: () => void; onOpenRules: () => void; rulesOpen: boolean; onTargetsView: () => void;
-  pointHistory?: readonly PointHistoryEntry[]; levelHistory?: readonly LevelHistoryEntry[]; premiumHistory?: readonly PremiumHistoryEntry[]; realData?: boolean; ranking?: OwnRanking;
+  pointHistory?: readonly PointHistoryEntry[]; levelHistory?: readonly LevelHistoryEntry[]; premiumHistory?: readonly PremiumHistoryEntry[]; realData?: boolean; ranking?: OwnRanking; salesRaces?: readonly SalesRace[];
 }) {
   const isST = group.id === 'ST';
   const countdown = <KPIReleaseCountdown calendarDay={calendarDay} />;
   const targets = <CurrentMonthTargets groupId={group.id} setting={filters.daSetting} calendarDay={calendarDay} snapshots={targetSnapshots} onView={onTargetsView} realData={realData} />;
-  if (!report) return <div className="monthly-dashboard">{countdown}<section className="configured-card monthly-empty"><h2>Noch kein Monatsabschluss verfügbar</h2><p>Dein Monatsbericht erscheint nach der Veröffentlichung.</p></section><MonthlyPremiumCard report={null} groupId={group.id} /><section id={group.id+'-section-category'} className="monthly-empty-section"><h2>{isST ? 'Jahresübersicht' : 'Punkte & SEC-Level'}</h2><p>Für diesen Datenstand noch nicht verfügbar.</p></section><section id={group.id+'-section-monthly'} />{targets}<PerformanceChart group={group} filters={filters} reports={reports} className="configured-card configured-history" /></div>;
+  // Sales races follow directly below the weekly trackers and only exist when a race file was published.
+  const races = <SalesRaceTracker groupId={group.id} races={salesRaces} calendarDay={calendarDay} realData={realData} />;
+  if (!report) return <div className="monthly-dashboard">{countdown}<section className="configured-card monthly-empty"><h2>Noch kein Monatsabschluss verfügbar</h2><p>Dein Monatsbericht erscheint nach der Veröffentlichung.</p></section><MonthlyPremiumCard report={null} groupId={group.id} /><section id={group.id+'-section-category'} className="monthly-empty-section"><h2>{isST ? 'Jahresübersicht' : 'Punkte & SEC-Level'}</h2><p>Für diesen Datenstand noch nicht verfügbar.</p></section><section id={group.id+'-section-monthly'} />{targets}{races}<PerformanceChart group={group} filters={filters} reports={reports} className="configured-card configured-history" /></div>;
   const annual = annualClosing(reports,report);
   const premiums = rollingPremiums(premiumHistory??activeReports(reports),report.month);
   const history:readonly PointHistoryEntry[]=pointHistory??activeReports(reports);
@@ -57,6 +61,7 @@ export function MonthlyDashboard({ group, report, reports, pointHistory, levelHi
       {!isST && <ClosingMetricExplorer key={report.publicationId+'-qualitative'} title="Softbonus" note={realData?'Gelieferte Kriterien':group.id==='LH'?'Qualitative Bewertung':'Drei gleich gewichtete Kriterien.'} metrics={report.qualitative} report={report} reports={reports} comparison={filters.comparison!=='none'} kind="criteria"/>}
     </section>
     {targets}
+    {races}
     {!isST && <PerformanceChart group={group} filters={filters} reports={reports} onOpenRules={onOpenRules} rulesOpen={rulesOpen} className="configured-card configured-history" />}
     <p className="configured-data-note">{realData?'Veröffentlichte Monatsabschlüsse und kumulierte Wochenstände.':'Synthetische Monatsabschlüsse und Zielstände · keine echten Personen- oder Auszahlungsdaten.'}</p>
   </div>;

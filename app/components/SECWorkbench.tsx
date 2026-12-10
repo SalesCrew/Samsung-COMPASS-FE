@@ -28,6 +28,7 @@ import { countFilters, groupDefaultFilters, type DashboardFilters as FilterValue
 import { MonthlyDashboard } from './MonthlyDashboard';
 import { PhoneSelect } from './PhoneSelect';
 import { weeklyTargetFixtures, type WeeklyTargetSnapshot } from '../lib/weeklyTargets';
+import { salesRaceFixtures, type SalesRace } from '../lib/salesRace';
 import { usePublicationReadState } from './usePublicationReadState';
 import { activeReports, closingFixtures, DEMO_CALENDAR_DAY, latestReport, monthName, newPublications, PREVIEW_SCENARIOS, previousMonth, type PreviewScenario, type MonthlyReport } from '../lib/monthlyClosing';
 import { SEC_GROUPS, GROUP_GAPS, DA_SETTINGS, type DASetting, type SECGroup } from '../lib/groups';
@@ -349,7 +350,7 @@ function withOpacity(hex: string, opacity: number) {
 }
 
 
-export type LivePhoneData = { readOnly?: boolean; personName?: string; market?: string; groupId: SECGroup['id']; setting: DASetting; reports: readonly MonthlyReport[]; pointHistory?: readonly import('../lib/monthlyClosing').PointHistoryEntry[]; levelHistory?: readonly import('../lib/monthlyClosing').LevelHistoryEntry[]; premiumHistory?: readonly import('../lib/monthlyClosing').PremiumHistoryEntry[]; targetSnapshots: readonly WeeklyTargetSnapshot[]; calendarDay: string; readIds: readonly string[]; acknowledge: (reports: readonly MonthlyReport[]) => void; rankings?: Record<string,import('../lib/secApi').OwnRanking> };
+export type LivePhoneData = { readOnly?: boolean; personName?: string; market?: string; groupId: SECGroup['id']; setting: DASetting; reports: readonly MonthlyReport[]; pointHistory?: readonly import('../lib/monthlyClosing').PointHistoryEntry[]; levelHistory?: readonly import('../lib/monthlyClosing').LevelHistoryEntry[]; premiumHistory?: readonly import('../lib/monthlyClosing').PremiumHistoryEntry[]; targetSnapshots: readonly WeeklyTargetSnapshot[]; salesRaces?: readonly SalesRace[]; calendarDay: string; readIds: readonly string[]; acknowledge: (reports: readonly MonthlyReport[]) => void; rankings?: Record<string,import('../lib/secApi').OwnRanking> };
 function SECPhone({ group, panel, scenario, setting, onOpenPanel, onClosePanel, live, context }: {
  group: SECGroup; panel: PhonePanel | null; scenario: PreviewScenario; setting: DASetting;
  onOpenPanel:(panel:PhonePanel)=>void; onClosePanel:()=>void; live?: LivePhoneData; context?: ReactNode;
@@ -376,6 +377,7 @@ function SECPhone({ group, panel, scenario, setting, onOpenPanel, onClosePanel, 
  const latestUnread=latest&&latest.month!==report?.month&&unread.has(latest.publicationId)?latest:null;
  const calendarDay=live?.calendarDay??(scenario==='new-month'?'2026-11-12':scenario==='release-window'?'2026-10-17':DEMO_CALENDAR_DAY);
  const targetSnapshots=useMemo(()=>live?.targetSnapshots??weeklyTargetFixtures(group.id,setting),[group.id,setting,live?.targetSnapshots]);
+ const salesRaces=useMemo(()=>live?(live.salesRaces??[]):salesRaceFixtures(group.id,calendarDay),[group.id,calendarDay,live]);
  const title=!report?'Monatsabschluss':report.month===previousMonth(calendarDay.slice(0,7))?'Letzter Monat':report.month===latest?.month?'Letzter Abschluss':'Monatsabschluss';
  function openFilters(){cancelNavigation();onOpenPanel('filters');}
  function viewDetails(){if(!report)return;scrollToSection('monthly',()=>{if(document.visibilityState==='visible')acknowledge([report]);});}
@@ -397,7 +399,7 @@ function SECPhone({ group, panel, scenario, setting, onOpenPanel, onClosePanel, 
 
      {scenario==='lag'&&<p className="monthly-lag-note">September noch nicht veröffentlicht.</p>}
      {scenario==='offline'&&<div className="monthly-lag-note" role="status">Aktualisierung nicht möglich. Dein letzter Abschluss bleibt verfügbar. <button onClick={()=>onOpenPanel('updates')}>Gespeicherten Stand ansehen</button></div>}
-     <MonthlyDashboard group={group} report={report} reports={reports} pointHistory={live?.pointHistory} levelHistory={live?.levelHistory} premiumHistory={live?.premiumHistory} filters={filters} calendarDay={calendarDay} targetSnapshots={targetSnapshots} unread={!!report&&unread.has(report.publicationId)} latestUnread={latestUnread} onDetails={viewDetails} onLatest={viewLatest} onOpenRules={()=>{cancelNavigation();onOpenPanel('rules');}} rulesOpen={panel==='rules'} onTargetsView={()=>scrollToSection('targets',undefined,{instant:true})} realData={!!live} ranking={report?live?.rankings?.[report.month]:undefined}/>
+     <MonthlyDashboard group={group} report={report} reports={reports} pointHistory={live?.pointHistory} levelHistory={live?.levelHistory} premiumHistory={live?.premiumHistory} filters={filters} calendarDay={calendarDay} targetSnapshots={targetSnapshots} unread={!!report&&unread.has(report.publicationId)} latestUnread={latestUnread} onDetails={viewDetails} onLatest={viewLatest} onOpenRules={()=>{cancelNavigation();onOpenPanel('rules');}} rulesOpen={panel==='rules'} onTargetsView={()=>scrollToSection('targets',undefined,{instant:true})} realData={!!live} ranking={report?live?.rankings?.[report.month]:undefined} salesRaces={salesRaces}/>
     </div>
    </div>
    <nav className="bottom-dock" aria-label="Dashboard-Abschnitte">

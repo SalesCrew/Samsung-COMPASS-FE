@@ -60,7 +60,7 @@ export function SupervisorDashboard({session,onInvalidSession,embedded=false,ini
  const live:LivePhoneData|null=shown&&current?{
   readOnly:true,personName:current.name,market:current.market,groupId:current.department_id,setting:current.setting,
   reports:shown.reports.map(reportFromRow),pointHistory:shown.pointHistory,levelHistory:shown.levelHistory,premiumHistory:shown.premiumHistory,
-  targetSnapshots:weeklyFromRows(shown.weekly),calendarDay:shown.calendarDay,readIds:shown.read.map(r=>r.report_id),acknowledge,rankings:shown.rankings,
+  targetSnapshots:weeklyFromRows(shown.weekly),calendarDay:shown.calendarDay,readIds:shown.read.map(r=>r.report_id),acknowledge,rankings:shown.rankings,salesRaces:shown.salesRaces??[],
  }:null;
  const Container=embedded?'section':'main';
  return <Container className="sec-personal supervisor-dashboard">

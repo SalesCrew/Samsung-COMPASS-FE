@@ -1,0 +1,25 @@
+.sales-race-import > .admin-muted { margin: 0 0 16px; }
+.sales-race-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 18px; margin: 0 0 16px; }
+.sales-race-facts > div { display: grid; gap: 3px; padding: 10px 0; border-top: 1px solid var(--ad-line); }
+.sales-race-facts dt { color: var(--ad-muted); font-size: 11px; }
+.sales-race-facts dd { margin: 0; font-size: 13px; font-weight: 550; }
+.sales-race-issues { margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--ad-orange) 9%, transparent); color: var(--ad-orange); font-size: 12px; line-height: 1.5; }
+.sales-race-issues ul { margin: 6px 0 0; padding-left: 18px; }
+.sales-race-coverage { margin: 0 0 12px; }
+.sales-race-coverage details, .sales-race-table { margin-top: 8px; font-size: 12px; }
+.sales-race-coverage summary, .sales-race-table summary { cursor: pointer; color: var(--ad-accent); font-size: 12px; }
+.sales-race-coverage ul { margin: 6px 0 0; padding-left: 18px; columns: 2; font-size: 12px; line-height: 1.6; }
+.sales-race-previous { margin: 0 0 12px; }
+.sales-race-table-scroll { max-height: 420px; overflow: auto; margin-top: 8px; border: 1px solid var(--ad-line); border-radius: 10px; }
+.sales-race-table table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.sales-race-table th, .sales-race-table td { padding: 7px 10px; border-bottom: 1px solid var(--ad-line); text-align: right; white-space: nowrap; vertical-align: top; }
+.sales-race-table th[scope="row"], .sales-race-table thead th:first-child { text-align: left; font-weight: 500; white-space: normal; min-width: 170px; }
+.sales-race-table thead th { position: sticky; top: 0; background: var(--ad-panel); font-weight: 600; }
+.sales-race-table small { display: block; color: var(--ad-muted); font-size: 11px; font-weight: 400; }
+.sales-race-actions { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.sales-race-list ul { margin: 0 0 10px; padding: 0; list-style: none; }
+.sales-race-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--ad-line); }
+.sales-race-list li > div { display: grid; gap: 3px; min-width: 0; font-size: 13px; }
+.sales-race-chip { padding: 3px 9px; border-radius: 999px; font-size: 11px; background: color-mix(in srgb, var(--ad-muted) 12%, transparent); color: var(--ad-muted); }
+.sales-race-chip[data-state="visible"] { background: color-mix(in srgb, var(--ad-green) 12%, transparent); color: var(--ad-green); }
+.sales-race-confirm { display: flex; gap: 6px; }

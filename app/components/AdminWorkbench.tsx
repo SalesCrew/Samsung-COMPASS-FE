@@ -36,6 +36,8 @@ import type { DashboardScope } from '../lib/adminDashboard';
 import type { LiveDashboardSource } from '../lib/adminLiveData';
 import './admin.css';
 import './importFeedback.css';
+import { SalesRaceImport, SalesRaceList } from './SalesRaceImport';
+import type { SalesRacePreview } from '../lib/salesRace';
 import { WeeklyMappingWorkspace } from './WeeklyMappingWorkspace';
 import { ImportFieldFeedback, ImportProblemList } from './ImportFeedback';
 import { contextProblems, targetPeriodProblems, explainImportFailure, explainImportIssue, importFieldId, mappingProblems, uniqueProblems, type ImportIssue } from '../lib/importFeedback';
@@ -91,6 +93,8 @@ export function AdminWorkbench({remote,onPasswordChange,initialTab}:{remote?:Adm
   const [error, setError] = useState('');
   const [readingFile, setReadingFile] = useState(false);
   const [previewId,setPreviewId]=useState('');
+  const [salesRace,setSalesRace]=useState<{previewId:string;filename:string;preview:SalesRacePreview}|null>(null);
+  const [raceReload,setRaceReload]=useState(0);
   const [targetFrom,setTargetFrom]=useState('');
   const [targetThrough,setTargetThrough]=useState('');
   const [asOf,setAsOf]=useState(localDate());
@@ -145,12 +149,14 @@ export function AdminWorkbench({remote,onPasswordChange,initialTab}:{remote?:Adm
     if (!next) return;
     const request = ++fileRead.current;
     setReadingFile(true);
-    setRemoteCheck(null); setCheckedSignature(''); setPreviewId(''); setStaged('');setTargetFrom('');setTargetThrough('');
+    setRemoteCheck(null); setCheckedSignature(''); setPreviewId(''); setStaged('');setTargetFrom('');setTargetThrough('');setSalesRace(null);
     setFile(next); setDemoSource(false); setSheets([]); setSheetName(''); setError(''); setNotice(''); setColumnMappings([]);
     try {
       if(remote){
-        const result=await remote.request<{previewId:string;detectedGroup:SECGroup['id']|null;preferredSheet:string;sourceMonths:string[];sourceAsOf:string|null;sourceTargetPeriod?:{from:string;through:string}|null;sheets:SheetPreview[]}>('/imports/preview',undefined,{method:'POST',headers:{'Content-Type':'application/octet-stream','X-File-Name':encodeURIComponent(next.name)},body:next});
+        const result=await remote.request<{previewId:string;detectedGroup:SECGroup['id']|null;preferredSheet:string;sourceMonths:string[];sourceAsOf:string|null;sourceTargetPeriod?:{from:string;through:string}|null;sheets:SheetPreview[];kind?:string;salesRace?:SalesRacePreview}>('/imports/preview',undefined,{method:'POST',headers:{'Content-Type':'application/octet-stream','X-File-Name':encodeURIComponent(next.name)},body:next});
         if(request!==fileRead.current)return;
+        // Sales race files have their own check and publication; they never enter the weekly mapping.
+        if(result.kind==='sales-race'&&result.salesRace){setSalesRace({previewId:result.previewId,filename:next.name,preview:result.salesRace});return;}
         const nextGroup=result.detectedGroup??remote.departments[0];const nextSetting=nextGroup==='DA'?importSetting:'full';const chosen=result.sheets.find(v=>v.name===result.preferredSheet)!;
         const month=result.sourceMonths.at(-1)??new Date().toISOString().slice(0,7);const date=result.sourceAsOf??month+'-'+new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();
         const nextPhase=isPivotSheet(chosen.name)?'MONTH_FINALIZATION':'WEEKLY_PROGRESS';
@@ -357,6 +363,7 @@ export function AdminWorkbench({remote,onPasswordChange,initialTab}:{remote?:Adm
         </div>
         {remote?.canManageRoster&&<RosterReference remote={remote}/>}
         {remote&&<ImportStaffingProgressPanel remote={remote} group={importGroup} month={importMonth} asOf={asOf} phase={phase}/>}
+        {remote&&<SalesRaceList remote={remote} reload={raceReload}/>}
         <div className="admin-import-layout">
           <div className="admin-page-grid">
             <section className="admin-card admin-source-card" id={importFieldId('source')} tabIndex={-1}>
@@ -377,6 +384,7 @@ export function AdminWorkbench({remote,onPasswordChange,initialTab}:{remote?:Adm
                 setError(''); setNotice('');
               }} options={sheets.map(sheet => ({ value: sheet.name, label: sheet.name, description: `${sheet.rows} Zeilen · ${sheet.columns.length} Spalten` }))} /></label><span>{sheets.length} Blätter · {selectedSheet?.columns.length ?? 0} Spalten</span></div> : null}
             </section>
+            {salesRace?<SalesRaceImport remote={remote} previewId={salesRace.previewId} filename={salesRace.filename} preview={salesRace.preview} onPublished={()=>setRaceReload(n=>n+1)}/>:<>
             <section className="admin-card admin-scope-card">
               <div className="admin-section-head"><div><span className="admin-step">02 · EINORDNUNG</span><h2>Geltungsbereich</h2></div><SlidersHorizontal size={22} /></div>
               <div className={["admin-form-grid", "admin-scope-grid", importGroup === "DA" ? "has-setting" : ""].join(" ")}>
@@ -426,8 +434,9 @@ export function AdminWorkbench({remote,onPasswordChange,initialTab}:{remote?:Adm
               />}
             </section>
             {remote&&remoteCheck?.identityMatches&&(peopleScopeCurrent?<ImportIdentityReview matches={remoteCheck.identityMatches} people={remoteCheck.people??[]} selection={remoteCheck.personSelection} problems={importProblems} choices={personMatches} onChange={(row,person)=>{setPersonMatches(current=>({...current,[String(row)]:person}));setStaged('');setError('');setNotice('');}}/>:<p className="admin-muted">Berichtsmonat oder Bereich geändert. Klicke auf „Daten prüfen“, um die passende Personenauswahl zu laden.</p>)}
+            </>}
           </div>
-          <aside className="admin-side-stack admin-import-aside">
+          {!salesRace&&<aside className="admin-side-stack admin-import-aside">
             <section className="admin-card admin-release-card">
               <span className="admin-step">{remote?'05':'04'} · PRÜFEN</span><h2>Import prüfen</h2>
               <div className="admin-release-summary">
@@ -454,7 +463,7 @@ export function AdminWorkbench({remote,onPasswordChange,initialTab}:{remote?:Adm
               {closingPreview && <ClosingImportPreview result={importedClosing?.result ?? closingPreview} imported={Boolean(importedClosing)} />}
             </section>
             <section className="admin-card admin-source-summary"><span className="admin-step">QUELLSTRUKTUR</span><h2>{selectedSheet?.name ?? 'Kein Blatt gewählt'}</h2>{selectedSheet ? <><div className="admin-source-metrics"><span><b>{selectedSheet.rows}</b> Zeilen</span><span><b>{selectedSheet.columns.length}</b> Spalten</span><span><b>{selectedSheet.dimension}</b> Bereich</span></div><p className="admin-muted">Es werden nur Blattstruktur und Header gezeigt. Zellwerte und personenbezogene Daten bleiben verborgen.</p></> : <p className="admin-muted">Die Struktur erscheint nach dem lokalen Einlesen.</p>}</section>
-          </aside>
+          </aside>}
         </div>
       </div>}
       {tab === 'configuration' && <div className="admin-configuration-workspace"><div className="admin-two-col admin-configuration-columns"><div className="admin-page-grid"><section className="admin-card admin-config-context"><div className="admin-section-head"><div><span className="admin-step">QUELLENMODELL · EDITIERBAR</span><h2>KPI-Set für {group}</h2></div><Settings2 size={25} /></div><div className={["admin-form-grid", group === "DA" ? "has-setting" : ""].join(" ")}><label>Obergruppe<AdminSelect ariaLabel="Konfigurationsgruppe" value={group} onChange={value => switchConfig(value as SECGroup['id'])} options={allowedGroups.map(item => ({ value: item.id, label: `${item.id} · ${item.description}` }))} /></label>{group === 'DA' && <label>DA-Setting<AdminSelect ariaLabel="Konfigurations-Setting" value={setting} onChange={value => switchConfig('DA', value as DASetting)} options={DA_SETTINGS.map(item => ({ value: item.value, label: item.label }))} /></label>}<label>Gültig ab<AdminDatePicker value={effective} onChange={setEffective} ariaLabel="Gültig ab" /></label><label className="admin-config-note">Änderungsnotiz<input value={versionNote} onChange={event => setVersionNote(event.target.value)} placeholder="Warum wurde das Set geändert?" /></label></div><p className="admin-muted">{label}. Ziel/Ist sind reine Vorschauwerte; Gewichte sind quellenbasiert, soweit bestätigt. {remote?'Neue Importe verwenden die am Datenstand gültige Version.':'Veränderungen wirken erst nach dem lokalen Speichern der Version.'}</p></section>

@@ -1,0 +1,22 @@
+/* Sales race block: same card, heading and rows as "Monatliche Ziele"; only the race frame is new. */
+.sales-race-badge { padding: calc(4px * var(--sec-ui-scale, 1)) calc(12px * var(--sec-ui-scale, 1)); border-radius: 999px; background: color-mix(in srgb, var(--sec-blue) 8%, var(--sec-surface)); color: var(--sec-blue); }
+.sales-race-period { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: calc(6px * var(--sec-ui-scale, 1)) calc(18px * var(--sec-ui-scale, 1)); margin: calc(18px * var(--sec-ui-scale, 1)) 0 0; color: var(--sec-copy-muted, var(--sec-muted)); font-size: max(var(--sec-min-font, 0px), calc(20px * var(--sec-ui-scale, 1))); line-height: 1.4; }
+.sales-race-period b { color: var(--sec-text); font-weight: 550; }
+.sales-race-period[data-state="finished"] b { color: var(--sec-copy-muted, var(--sec-muted)); }
+.sales-race-overall { display: flex; align-items: center; justify-content: space-between; gap: calc(20px * var(--sec-ui-scale, 1)); margin-top: calc(24px * var(--sec-ui-scale, 1)); }
+.sales-race-overall > div { display: grid; gap: calc(6px * var(--sec-ui-scale, 1)); min-width: 0; }
+.sales-race-overall-label { font-size: max(var(--sec-min-font, 0px), calc(25px * var(--sec-ui-scale, 1))); line-height: 1.4; font-weight: 550; }
+.sales-race-overall small { color: var(--sec-copy-muted, var(--sec-muted)); font-size: max(var(--sec-min-font, 0px), calc(19px * var(--sec-ui-scale, 1))); line-height: 1.4; }
+.sales-race-overall > strong { flex: none; font-size: max(var(--sec-min-font, 0px), calc(34px * var(--sec-ui-scale, 1))); line-height: 1.2; font-weight: 600; }
+.sales-race-meter { height: calc(10px * var(--sec-ui-scale, 1)); margin-top: calc(14px * var(--sec-ui-scale, 1)); border-radius: 999px; background: var(--sec-nested); overflow: hidden; }
+.sales-race-meter > i { display: block; height: 100%; border-radius: inherit; background: var(--sec-blue); }
+.sales-race-row { grid-template-columns: minmax(0, 1fr) auto; cursor: default; }
+/* Race rows have no week detail to open, so they do not look clickable. */
+.sales-race-row:hover .current-target-label { color: inherit; text-decoration: none; }
+.sales-race-weight { color: var(--sec-copy-muted, var(--sec-muted)); font-size: max(var(--sec-min-font, 0px), calc(19px * var(--sec-ui-scale, 1))); font-weight: 450; }
+.fieldforce-dashboard .sales-race { scroll-margin-top: 76px; }
+.fieldforce-dashboard .sales-race-period { font-size: 13px; margin-top: 10px; }
+.fieldforce-dashboard .sales-race-overall-label { font-size: 15px; }
+.fieldforce-dashboard .sales-race-overall small, .fieldforce-dashboard .sales-race-weight { font-size: 12px; }
+.fieldforce-dashboard .sales-race-overall > strong { font-size: 22px; }
+.fieldforce-dashboard .sales-race-meter { height: 6px; margin-top: 10px; }

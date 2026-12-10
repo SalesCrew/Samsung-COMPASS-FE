@@ -22,7 +22,7 @@ export function MonthlyDashboard({ group, report, reports, pointHistory, levelHi
   const countdown = <KPIReleaseCountdown calendarDay={calendarDay} />;
   const targets = <CurrentMonthTargets groupId={group.id} setting={filters.daSetting} calendarDay={calendarDay} snapshots={targetSnapshots} onView={onTargetsView} realData={realData} />;
   // Sales races follow directly below the weekly trackers and only exist when a race file was published.
-  const races = <SalesRaceTracker groupId={group.id} races={salesRaces} calendarDay={calendarDay} realData={realData} />;
+  const races = <SalesRaceTracker groupId={group.id} races={salesRaces} calendarDay={calendarDay} />;
   if (!report) return <div className="monthly-dashboard">{countdown}<section className="configured-card monthly-empty"><h2>Noch kein Monatsabschluss verfügbar</h2><p>Dein Monatsbericht erscheint nach der Veröffentlichung.</p></section><MonthlyPremiumCard report={null} groupId={group.id} /><section id={group.id+'-section-category'} className="monthly-empty-section"><h2>{isST ? 'Jahresübersicht' : 'Punkte & SEC-Level'}</h2><p>Für diesen Datenstand noch nicht verfügbar.</p></section><section id={group.id+'-section-monthly'} />{targets}{races}<PerformanceChart group={group} filters={filters} reports={reports} className="configured-card configured-history" /></div>;
   const annual = annualClosing(reports,report);
   const premiums = rollingPremiums(premiumHistory??activeReports(reports),report.month);

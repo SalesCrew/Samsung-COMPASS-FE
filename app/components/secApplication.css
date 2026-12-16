@@ -29,7 +29,7 @@
 .sec-refresh-error button { border:0; background:none; color:#0651bb; cursor:pointer; font:inherit; }
 @media(max-width:550px) { .sec-account-bar { gap:12px; padding:14px 16px; flex-wrap:wrap; } .sec-account-bar > span { font-size:12px; } .sec-account-bar > a:not(:first-child) { font-size:12px; } .sec-personal { padding:12px 12px 24px; } .sec-access-shell { padding:18px; } .sec-access-card { padding:24px; } }
 
-.sec-management .admin-panel{padding:24px}.sec-management .admin-form-grid{margin:18px 0}.sec-management input:not([type=checkbox]),.sec-management textarea{width:100%;min-height:38px;border:1px solid #dfe5ee;border-radius:7px;padding:9px 12px;background:#fff;font:inherit;color:#1c2838;outline:none}.sec-management textarea{min-height:90px;resize:vertical}.sec-management label{display:grid;gap:7px;font-size:13px;color:#52617a}.sec-management h3{margin:28px 0 10px;font-size:16px}.sec-account-list{display:grid}.sec-account-list>button{display:flex;justify-content:space-between;text-align:left;gap:18px;border:0;border-bottom:1px solid #e8ecf2;background:#fff;padding:16px;color:#1c2838}.sec-account-list>button.active{background:#eff5ff}.sec-account-list strong,.sec-account-list small{display:block}.sec-account-list small{margin-top:5px;font-size:12px;color:#64728b}.sec-privacy-request{padding:20px 0;border-bottom:1px solid #e5eaf1}.sec-privacy-request>div:first-child{display:flex;justify-content:space-between;gap:20px}.sec-privacy-request small{font-size:12px;color:#64728b}.sec-privacy-request p{white-space:pre-wrap}.sec-account-settings{margin:24px auto;max-width:650px}.sec-account-settings h2{font-size:21px}.sec-account-settings form{display:grid;gap:16px;margin-top:24px}.sec-account-settings article{border-top:1px solid #e5eaf1;margin-top:20px;padding-top:16px}.sec-account-settings textarea{border:1px solid #dfe5ee;border-radius:7px;outline:none;min-height:100px;padding:10px;font:inherit}.sec-account-menu{display:flex;gap:16px;justify-content:center;padding:16px;flex-wrap:wrap}.sec-account-menu button{background:#fff;color:#1764cf;border:1px solid #e2e9f3;border-radius:7px;padding:9px 14px}.sec-notice-banner{margin:0 auto;padding:12px 20px;display:flex;gap:12px;align-items:center;justify-content:center;background:#f5f8fd;font-size:13px}.sec-notice-banner button{color:#1764cf;background:#fff;border:1px solid #e2e9f3;border-radius:6px;padding:7px 12px}.sec-mfa-qr{width:240px;height:240px;display:block;align-self:center}.sec-privacy-page{max-width:860px;padding:32px 24px;margin:auto;font:16px/1.65 Arial,sans-serif;color:#1c2838}.sec-privacy-page h1{font-size:30px}.sec-privacy-page h2{font-size:20px;margin-top:28px}.sec-privacy-page a{color:#1764cf}.sec-account-bar{position:relative;z-index:80}.sec-account-bar button{white-space:nowrap}
+.sec-management .admin-panel{padding:24px}.sec-management .admin-form-grid{margin:18px 0}.sec-management input:not([type=checkbox]),.sec-management textarea{width:100%;min-height:38px;border:1px solid #dfe5ee;border-radius:7px;padding:9px 12px;background:#fff;font:inherit;color:#1c2838;outline:none}.sec-management textarea{min-height:90px;resize:vertical}.sec-management label{display:grid;gap:7px;font-size:13px;color:#52617a}.sec-management h3{margin:28px 0 10px;font-size:16px}.sec-account-settings{margin:24px auto;max-width:650px}.sec-account-settings h2{font-size:21px}.sec-account-settings form{display:grid;gap:16px;margin-top:24px}.sec-account-settings article{border-top:1px solid #e5eaf1;margin-top:20px;padding-top:16px}.sec-account-settings textarea{border:1px solid #dfe5ee;border-radius:7px;outline:none;min-height:100px;padding:10px;font:inherit}.sec-account-menu{display:flex;gap:16px;justify-content:center;padding:16px;flex-wrap:wrap}.sec-account-menu button{background:#fff;color:#1764cf;border:1px solid #e2e9f3;border-radius:7px;padding:9px 14px}.sec-notice-banner{margin:0 auto;padding:12px 20px;display:flex;gap:12px;align-items:center;justify-content:center;background:#f5f8fd;font-size:13px}.sec-notice-banner button{color:#1764cf;background:#fff;border:1px solid #e2e9f3;border-radius:6px;padding:7px 12px}.sec-mfa-qr{width:240px;height:240px;display:block;align-self:center}.sec-privacy-page{max-width:860px;padding:32px 24px;margin:auto;font:16px/1.65 Arial,sans-serif;color:#1c2838}.sec-privacy-page h1{font-size:30px}.sec-privacy-page h2{font-size:20px;margin-top:28px}.sec-privacy-page a{color:#1764cf}.sec-account-bar{position:relative;z-index:80}.sec-account-bar button{white-space:nowrap}
 /* Account form: one column in the side panel, sticky beside the long account list. */
 .sec-management.admin-two-col{grid-template-columns:minmax(0,1fr) 340px}
 .sec-account-form{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#dfe4ea transparent;container-type:inline-size}
@@ -65,7 +65,75 @@
 @media(max-width:1240px){.sec-management.admin-two-col{grid-template-columns:minmax(0,1fr) 310px}}
 @media(max-width:1100px){.sec-management.admin-two-col{grid-template-columns:minmax(0,1fr)}.sec-account-form{order:-1;position:static;max-height:none;overflow:visible}}
 @media(prefers-reduced-motion:reduce){.sec-access-row input,.sec-access-row input::after{transition:none}}
-@media(max-width:680px){.sec-management .admin-panel{padding:18px}.sec-account-list>button{flex-direction:column;gap:5px}.sec-notice-banner{flex-wrap:wrap}.sec-account-bar{flex-wrap:wrap;justify-content:center}.sec-privacy-request>div:first-child{flex-direction:column;gap:4px}}
+/* Admin privacy: requests on top, security and audit side by side. */
+.sec-privacy-admin{display:grid;grid-template-columns:minmax(0,1fr) 380px;align-items:start;gap:20px}
+.sec-privacy-admin>.sec-privacy-requests,.sec-privacy-admin>.sec-privacy-error,.sec-privacy-admin.no-security>.sec-privacy-audit{grid-column:1/-1}
+.sec-privacy-admin .admin-panel{padding:24px}
+.sec-privacy-admin .panel-heading{margin-bottom:16px}
+.sec-privacy-error{margin:0;padding:10px 14px;border:1px solid #efd0d0;border-radius:8px;background:#fdf6f6}
+.sec-pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:#eef1f5;color:var(--ad-muted);font-size:11px;font-weight:550;white-space:nowrap}
+.sec-pill.is-open{background:#fdf3e4;color:var(--ad-orange)}.sec-pill.is-in_review{background:var(--ad-accent-soft);color:#174d97}.sec-pill.is-fulfilled{background:#e8f5ef;color:var(--ad-green)}.sec-pill.is-declined{background:#f6ecec;color:var(--ad-red)}
+.sec-request-list{display:grid;gap:12px}
+.sec-request{display:grid;gap:12px;padding:16px 18px;border:1px solid var(--ad-line);border-radius:8px;background:var(--ad-panel-soft)}
+.sec-request>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}
+.sec-request>header>div{display:flex;align-items:center;gap:10px}.sec-request>header strong{font-size:14px;font-weight:600;color:var(--ad-ink)}
+.sec-request>header small{color:var(--ad-muted);font-size:12px}.sec-request>header small.is-soon{color:var(--ad-orange)}.sec-request>header small.is-late{color:var(--ad-red);font-weight:550}
+.sec-request-message{margin:0;padding-left:12px;border-left:2px solid var(--ad-line-strong);color:var(--ad-ink);font-size:13px;line-height:1.55;white-space:pre-wrap}
+.sec-management .sec-request-answer,.sec-request-answer{display:grid;gap:6px;color:var(--ad-text);font-size:12px;font-weight:500}
+.sec-privacy-admin textarea{width:100%;min-height:76px;padding:9px 12px;border:1px solid var(--ad-line-strong);border-radius:6px;background:#fff;color:var(--ad-ink);font:inherit;font-size:13px;line-height:1.5;resize:vertical;outline:none}
+.sec-privacy-admin input[type=number]{width:100%;height:38px;padding:0 11px;border:1px solid var(--ad-line-strong);border-radius:6px;background:#fff;color:var(--ad-ink);font:inherit;outline:none}
+.sec-privacy-admin :is(textarea,input[type=number]):focus-visible,.sec-privacy-admin .admin-select-trigger:focus-visible{border-color:var(--ad-accent);box-shadow:0 0 0 3px #1764cf1f;outline:none}
+.sec-request>footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.sec-check{display:inline-flex;align-items:center;gap:8px;color:var(--ad-text);font-size:13px;cursor:pointer}
+.sec-check input{width:16px;height:16px;margin:0;accent-color:var(--ad-accent)}
+.sec-request-actions{display:flex;flex-wrap:wrap;gap:8px}
+.admin-subtle.sec-danger{color:var(--ad-red)}.admin-subtle.sec-danger:hover:not(:disabled){border-color:#e3b8b8;background:#fdf6f6}
+.sec-empty{display:grid;justify-items:center;gap:4px;padding:28px 12px;border:1px dashed var(--ad-line-strong);border-radius:8px;color:var(--ad-muted);text-align:center}
+.sec-empty svg{margin-bottom:4px;color:var(--ad-green)}.sec-empty strong{color:var(--ad-ink);font-size:13px;font-weight:600}.sec-empty p{margin:0;font-size:12px}
+.sec-setting-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--ad-line);border-radius:8px}
+.sec-setting-row>div{display:grid;gap:3px;min-width:0}.sec-setting-row strong{font-size:13px;font-weight:600;color:var(--ad-ink)}.sec-setting-row small{color:var(--ad-muted);font-size:12px;line-height:1.45}
+.sec-subsection{display:grid;gap:10px;margin-top:24px;padding-top:20px;border-top:1px solid var(--ad-line)}
+.sec-privacy-admin .sec-subsection h3{margin:0;font-size:14px;font-weight:600;color:var(--ad-ink)}
+.sec-subsection>.admin-muted{margin:0;font-size:12px;line-height:1.5}
+.sec-retention-list,.sec-hold-list,.sec-audit-list{margin:0;padding:0;list-style:none}
+.sec-retention-list{border:1px solid var(--ad-line);border-radius:8px}
+.sec-retention-list li{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;align-items:center;gap:12px;padding:10px 14px;font-size:13px;color:var(--ad-ink)}
+.sec-retention-list li+li{border-top:1px solid var(--ad-line)}.sec-retention-list li>span:nth-child(2){color:var(--ad-muted);font-variant-numeric:tabular-nums}.sec-retention-list .sec-pill{justify-self:end}
+.sec-inline-form{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:end;margin-top:4px}
+.sec-privacy-admin .sec-inline-form label{display:grid;gap:6px;min-width:0;color:var(--ad-text);font-size:12px;font-weight:500}
+.sec-inline-form .is-wide{grid-column:1/-1}.sec-inline-form>button{justify-self:start}
+.sec-hold-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid var(--ad-line);border-radius:8px;font-size:13px}.sec-hold-list li+li{margin-top:6px}
+.sec-audit-list li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:9px 0;font-size:13px;color:var(--ad-ink)}
+.sec-audit-list li+li{border-top:1px solid var(--ad-line)}
+.sec-audit-list time{color:var(--ad-text);font-variant-numeric:tabular-nums;font-size:12px}.sec-audit-list time small{display:block;color:var(--ad-muted);font-size:11px}
+.sec-audit-area{padding:1px 7px;border-radius:4px;background:#eef1f5;color:var(--ad-muted);font-size:11px;font-weight:550}
+@media(max-width:1100px){.sec-privacy-admin{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.sec-privacy-admin .admin-panel{padding:18px}.sec-setting-row{grid-template-columns:minmax(0,1fr) auto}.sec-setting-row>button{grid-column:1/-1;justify-self:start}.sec-request>footer{align-items:stretch;flex-direction:column}.sec-request-actions>button{flex:1}}
+/* Account list: one aligned row per account, searchable. */
+.sec-account-panel .panel-heading{margin-bottom:14px}
+.sec-account-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
+.sec-account-tools .admin-select-trigger{width:170px}
+.sec-account-search{position:relative;flex:1 1 220px;min-width:0}
+.sec-account-search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ad-muted);pointer-events:none}
+.sec-management .sec-account-search input[type=search]{min-height:34px;height:34px;padding:0 11px 0 32px;font-size:13px}
+.sec-account-search input:focus-visible{border-color:var(--ad-accent);box-shadow:0 0 0 3px #1764cf1f}
+.sec-account-count{color:var(--ad-muted);font-size:12px}
+.sec-account-list{display:grid;border-top:1px solid var(--ad-line)}
+.sec-account-list>button{display:grid;grid-template-columns:minmax(0,1fr) 116px minmax(70px,130px) 88px;align-items:center;gap:14px;width:100%;padding:11px 12px;border:0;border-bottom:1px solid var(--ad-line);background:#fff;color:var(--ad-ink);text-align:left;font:inherit;cursor:pointer}
+.sec-account-list>button:hover{background:#f7f9fb}
+.sec-account-list>button.active{background:var(--ad-accent-soft);box-shadow:inset 3px 0 0 var(--ad-accent)}
+.sec-account-who{display:grid;gap:2px;min-width:0}
+.sec-account-who strong{overflow:hidden;font-size:13px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.sec-account-who small{overflow:hidden;color:var(--ad-muted);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.sec-account-role{font-size:12px;color:var(--ad-text)}
+.sec-account-depts{color:var(--ad-muted);font-size:12px;font-variant-numeric:tabular-nums}
+.sec-account-flags{display:flex;justify-content:flex-end;gap:4px}
+.sec-account-flags i{padding:2px 7px;border-radius:999px;background:#eef1f5;color:var(--ad-muted);font-size:11px;font-style:normal;font-weight:550;white-space:nowrap}
+.sec-account-flags i.is-off{background:#f6ecec;color:var(--ad-red)}
+.sec-account-list>button.is-inactive .sec-account-who strong{color:var(--ad-muted)}
+.sec-account-empty{margin:0;padding:24px 12px;color:var(--ad-muted);font-size:13px;text-align:center}
+@media(max-width:680px){.sec-account-list>button{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.sec-account-depts{grid-column:1}.sec-account-role{justify-self:end}.sec-account-flags{grid-column:2;grid-row:2}}
+@media(max-width:680px){.sec-management .admin-panel{padding:18px}.sec-notice-banner{flex-wrap:wrap}.sec-account-bar{flex-wrap:wrap;justify-content:center}}
 .sec-test-period { max-width: 520px; margin: 0 auto 16px; padding: 0 16px; }
 .sec-test-period label { display: grid; gap: 6px; font-size: 13px; }
 .sec-test-period small { display: block; margin-top: 8px; color: #68768a; }

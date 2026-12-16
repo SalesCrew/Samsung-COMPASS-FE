@@ -18,7 +18,7 @@
 .sales-race-table thead th { position: sticky; top: 0; background: var(--ad-panel); font-weight: 600; }
 .sales-race-table small { display: block; color: var(--ad-muted); font-size: 11px; font-weight: 400; }
 .sales-race-actions { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
-.sales-race-list ul { margin: 0 0 10px; padding: 0; list-style: none; }
+.sales-race-list ul { margin: 0; padding: 0; list-style: none; }
 .sales-race-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--ad-line); }
 .sales-race-list li > div { display: grid; gap: 3px; min-width: 0; font-size: 13px; }
 .sales-race-chip { padding: 3px 9px; border-radius: 999px; font-size: 11px; background: color-mix(in srgb, var(--ad-muted) 12%, transparent); color: var(--ad-muted); }

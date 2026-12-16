@@ -73,7 +73,7 @@ export function SalesRaceList({ remote, reload = 0 }: { remote: AdminRemote; rel
   return <section className="admin-card sales-race-list" aria-labelledby="sales-race-list-title">
     <div className="admin-section-head"><div><span className="admin-step">SALES RACES</span><h2 id="sales-race-list-title">Veröffentlicht</h2></div><Trophy size={22} /></div>
     <ul>{races.map(race => <li key={race.id}>
-      <div><strong>{race.department} · {race.name}</strong><span className="admin-muted">{shortDate(race.startsOn)}–{longDate(race.endsOn)} · Stand {longDate(race.asOf)}</span></div>
+      <div><strong>{race.name.toUpperCase().startsWith(race.department) ? race.name : `${race.department} · ${race.name}`}</strong><span className="admin-muted">{shortDate(race.startsOn)}–{longDate(race.endsOn)} · Stand {longDate(race.asOf)}</span></div>
       <span className="sales-race-chip" data-state={race.status === 'hidden' ? 'hidden' : race.visible ? 'visible' : 'ended'}>{race.status === 'hidden' ? 'Ausgeblendet' : race.visible ? 'Sichtbar' : 'Beendet'}</span>
       {race.status === 'published' && race.visible && (confirm === race.id
         ? <span className="sales-race-confirm"><button type="button" className="admin-quiet-button" onClick={() => setConfirm('')}>Abbrechen</button><button type="button" className="admin-primary" onClick={() => void hide(race)}>Wirklich ausblenden</button></span>

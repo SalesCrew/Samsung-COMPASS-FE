@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Search } from 'lucide-react';
 import type { AdminRemote } from './AdminWorkbench';
 import { AdminSelect } from './AdminSelect';
 import { SEC_GROUPS, DA_SETTINGS, type SECGroup, type DASetting } from '../lib/groups';
@@ -16,6 +17,9 @@ const roleLabel = (role: SECAccount['role']) => ROLES.find(r => r.value === role
 export function AdminAccounts({request,refresh,accounts,data,profile}:{request:AdminRemote['request'];refresh:()=>Promise<void>;accounts:SECAccount[];data:AdminData;profile:SECAccount}){
  const[editing,setEditing]=useState<SECAccount|null>(null);const[email,setEmail]=useState('');const[name,setName]=useState('');const[role,setRole]=useState<SECAccount['role']>('sec');const[departments,setDepartments]=useState<SECGroup['id'][]>([profile.department_ids[0]??'HE']);const[person,setPerson]=useState('');const[setting,setSetting]=useState<DASetting>('full');const[active,setActive]=useState(true);const[error,setError]=useState('');const[password,setPassword]=useState('');const[busy,setBusy]=useState(false);
  const[saved,setSaved]=useState(false);const[copied,setCopied]=useState(false);
+ const[query,setQuery]=useState('');const[roleFilter,setRoleFilter]=useState('all');
+ const needle=query.trim().toLocaleLowerCase('de-AT');const filtering=Boolean(needle)||roleFilter!=='all';
+ const visible=accounts.filter(a=>(roleFilter==='all'||a.role===roleFilter)&&(!needle||(a.display_name+' '+a.email).toLocaleLowerCase('de-AT').includes(needle)));
  const formRef=useRef<HTMLFormElement>(null);
  useEffect(()=>{if(!saved)return;const t=window.setTimeout(()=>setSaved(false),2500);return()=>window.clearTimeout(t);},[saved]);
  useEffect(()=>{if(!copied)return;const t=window.setTimeout(()=>setCopied(false),2000);return()=>window.clearTimeout(t);},[copied]);
@@ -34,7 +38,9 @@ export function AdminAccounts({request,refresh,accounts,data,profile}:{request:A
  const canSubmit=['app_admin','supervisor'].includes(role)||departments.length>0;
  const isSelf=editing?.user_id===profile.user_id;
  return <div className="admin-two-col sec-management">
-  <section className="admin-panel"><header className="panel-heading"><div><span>ZUGÄNGE</span><h2>{accounts.length} Konten</h2><p>SEC sehen ausschließlich ihre verknüpften eigenen Daten.</p></div><button className="admin-subtle" onClick={()=>edit(null)}>Neues Konto</button></header><div className="sec-account-list">{accounts.map(a=><button key={a.user_id} className={editing?.user_id===a.user_id?'active':''} onClick={()=>edit(a)}><span><strong>{a.display_name||a.email}</strong><small>{a.email}</small></span><span>{roleLabel(a.role)}<small>{[a.department_ids.join(' · '),a.active?'Aktiv':'Deaktiviert',a.is_test?'Test':''].filter(Boolean).join(' · ')}</small></span></button>)}</div></section>
+  <section className="admin-panel sec-account-panel"><header className="panel-heading"><div><span>ZUGÄNGE</span><h2>{accounts.length} Konten</h2></div><button className="admin-subtle" onClick={()=>edit(null)}>Neues Konto</button></header>
+   <div className="sec-account-tools"><label className="sec-account-search"><Search size={15} aria-hidden="true"/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Name oder E-Mail suchen" aria-label="Konten durchsuchen"/></label><AdminSelect compact ariaLabel="Nach Rolle filtern" value={roleFilter} onChange={setRoleFilter} options={[{value:'all',label:'Alle Rollen'},...ROLES.map(r=>({value:r.value,label:r.label}))]}/>{filtering&&<span className="sec-account-count" role="status">{visible.length} von {accounts.length}</span>}</div>
+   <div className="sec-account-list">{visible.map(a=><button key={a.user_id} className={[editing?.user_id===a.user_id?'active':'',a.active?'':'is-inactive'].join(' ').trim()||undefined} onClick={()=>edit(a)}><span className="sec-account-who"><strong>{a.display_name||a.email}</strong><small>{a.email}</small></span><span className="sec-account-role">{roleLabel(a.role)}</span><span className="sec-account-depts">{a.department_ids.join(' · ')||'Alle'}</span><span className="sec-account-flags">{!a.active&&<i className="is-off">Deaktiviert</i>}{a.is_test&&<i>Test</i>}</span></button>)}{visible.length===0&&<p className="sec-account-empty">Keine Konten für diese Suche.</p>}</div></section>
   <form ref={formRef} className="admin-panel sec-account-form" onSubmit={save} aria-labelledby="sec-account-form-title">
    <header className="panel-heading"><div><span>KONTO</span><h2 id="sec-account-form-title">{editing?(editing.display_name||editing.email):'Neues Konto'}</h2>{editing&&<p>{editing.email}</p>}</div></header>
    {password&&<div className="sec-initial-password" role="status"><span>Startpasswort</span><code>{password}</code><div><button type="button" className="admin-subtle" onClick={()=>{void navigator.clipboard.writeText(password).then(()=>setCopied(true));}}>{copied?'Kopiert':'Kopieren'}</button><button type="button" className="admin-subtle" onClick={()=>setPassword('')}>Ausblenden</button></div><p>Persönlich übergeben. Beim ersten Login muss es geändert werden.</p></div>}

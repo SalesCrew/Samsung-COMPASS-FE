@@ -46,8 +46,10 @@ export function AdminOverview({ imports, configs, onOpenImport, onOpenConfigurat
   const financial=source?results.filter(r=>r.premium!==null):comparable;
   const premium = financial.reduce((sum, item) => sum + (item.premium ?? 0), 0);
   const trend = dashboardTrend(scope,source);
-  const chartCeiling=source?Math.max(100,Math.ceil(Math.max(0,...trend.flatMap(t=>[t.achievement??0,t.softbonus??0]))/25)*25):undefined;
-  const chartFloor=source?Math.min(0,Math.floor(Math.min(0,...trend.flatMap(t=>[t.achievement??0,t.softbonus??0]))/25)*25):0;
+  // One row of at most twelve months; longer histories stay in the Auswertung.
+  const chartTrend = trend.slice(-12);
+  const chartCeiling=source?Math.max(100,Math.ceil(Math.max(0,...chartTrend.flatMap(t=>[t.achievement??0,t.softbonus??0]))/25)*25):undefined;
+  const chartFloor=source?Math.min(0,Math.floor(Math.min(0,...chartTrend.flatMap(t=>[t.achievement??0,t.softbonus??0]))/25)*25):0;
   const barStyle=(value:number|null)=>chartFloor<0?{height:`${value===null?0:Math.abs(value)/((chartCeiling??110)-chartFloor)*100}%`,bottom:`${((Math.min(value??0,0)-chartFloor)/((chartCeiling??110)-chartFloor))*100}%`,position:'relative' as const}:{height:scoreHeight(value,chartCeiling)};
   const groups = SEC_GROUPS.map(group => {
     const members = results.filter(item => item.person.group === group.id);
@@ -90,7 +92,7 @@ export function AdminOverview({ imports, configs, onOpenImport, onOpenConfigurat
         <header className="dashboard-section-head"><div><span>LEISTUNG IM VERLAUF</span><h2>Monatsentwicklung</h2><p>{source?'Arithmetischer Schnitt der veröffentlichten Monatsabschlüsse.':'Illustrative Demo-Werte, kein Verlauf aus importierten Personenzeilen.'}</p></div><ul className="dashboard-legend" aria-label="Diagrammlegende"><li><i className="sellout" aria-hidden="true" />Ziel</li><li><i className="softbonus" aria-hidden="true" />Softbonus</li></ul></header>
         <div className={'dashboard-chart'+(source?' real-source':'')} role="img" aria-label={`Monatsentwicklung: ${trend.map(item => `${item.month} Ziel ${percent(item.achievement)}, Softbonus ${percent(item.softbonus)}`).join('; ')}`}>
           <div className="dashboard-chart-grid" aria-hidden="true">{chartCeiling?[chartCeiling,chartCeiling*.75,chartCeiling*.5,chartCeiling*.25,0,...(chartFloor<0?[chartFloor]:[])].map(value=><span key={value} style={{top:`${(chartCeiling-value)/(chartCeiling-chartFloor)*100}%`}}>{value}%</span>):<><span>100%</span><span>75%</span><span>50%</span></>}</div>
-          <div className="dashboard-chart-columns">{trend.map(item => <div className={`dashboard-chart-month ${item.month === scope.month ? 'is-current' : ''}`} key={item.month} title={`${item.month} · Ziel ${percent(item.achievement)} · Softbonus ${percent(item.softbonus)}`}><div className="dashboard-chart-bars"><i className="sellout" style={barStyle(item.achievement)} /><i className="softbonus" style={barStyle(item.softbonus)} /></div><span>{months.find(month => month.value === item.month)?.label.slice(0, 3)}</span></div>)}</div>
+          <div className="dashboard-chart-columns" style={{ '--chart-months': Math.max(chartTrend.length, 6) } as React.CSSProperties}>{chartTrend.map((item, index) => <div className={`dashboard-chart-month ${item.month === scope.month ? 'is-current' : ''}`} key={item.month} title={`${months.find(month => month.value === item.month)?.label ?? item.month} · Ziel ${percent(item.achievement)} · Softbonus ${percent(item.softbonus)}`}><div className="dashboard-chart-bars"><i className="sellout" style={barStyle(item.achievement)} /><i className="softbonus" style={barStyle(item.softbonus)} /></div><span>{months.find(month => month.value === item.month)?.label.slice(0, 3) ?? item.month.slice(5)}{chartTrend.length > 1 && (item.month.endsWith('-01') || (index === 0 && !chartTrend[1].month.endsWith('-01'))) ? <small>{item.month.slice(0, 4)}</small> : null}</span></div>)}</div>
         </div>
         <footer className="dashboard-performance-foot"><div><span>Aktueller Schnitt</span><strong>{percent(achievement)}</strong></div><div><span>Qualitativer Schnitt</span><strong>{percent(softbonus)}</strong></div><button onClick={() => onOpenAnalysis(scope)}>Datensätze ansehen <ArrowUpRight size={15} /></button></footer>
       </section>

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { UploadCloud } from 'lucide-react';
 import { AdminMonthPicker } from './AdminTemporalPicker';
 import type { AdminRemote } from './AdminWorkbench';
 
@@ -18,12 +19,16 @@ export function RosterReference({remote}:{remote:AdminRemote}){
  }
  return <details className="admin-card roster-reference"><summary>Personenliste für automatische SEC-Zuordnung</summary>
   <p className="admin-muted">Marktbezeichnungen aus Weekly- und Monatsdateien werden mit dieser Referenzliste abgeglichen. Die Liste wird ohne Personen-Vorschau verarbeitet.</p>
-  <div className="admin-form-grid">
+  <div className="roster-reference-grid">
    <label>Stand der Personenliste<AdminMonthPicker value={month} onChange={setMonth} ariaLabel="Stand der Personenliste"/></label>
-   <label>Anstellungsinfos<input type="file" accept=".xlsx,.xlsm" disabled={busy} onChange={event=>{setFile(event.target.files?.[0]??null);setError('');setSummary(null);}} aria-describedby="roster-reference-help"/></label>
+   <label className="admin-drop">
+    <span className="admin-drop-icon"><UploadCloud size={20} aria-hidden="true"/></span>
+    <span><strong>{file?file.name:'Anstellungsinfos auswählen'}</strong><small>.xlsx oder .xlsm · geschützter Upload</small></span>
+    <input type="file" accept=".xlsx,.xlsm" disabled={busy} onChange={event=>{setFile(event.target.files?.[0]??null);setError('');setSummary(null);}} aria-label="Anstellungsinfos" aria-describedby="roster-reference-help"/>
+   </label>
   </div>
   <p className="admin-muted" id="roster-reference-help">Benötigt: Nachname, Vorname, Division, Email und Markt. „Zuständiger SV“ wird ausgelassen. Eine aktuelle Liste wird nicht auf frühere Berichtsmonate übertragen.</p>
-  <button type="button" className="admin-primary" disabled={!file||busy} onClick={()=>void save()}>{busy?'Liste wird geprüft…':'Referenzliste speichern'}</button>
+  <div><button type="button" className="admin-primary" disabled={!file||busy} onClick={()=>void save()}>{busy?'Liste wird geprüft…':'Referenzliste speichern'}</button></div>
   {error&&<p className="admin-validation-pending" role="alert">{error}</p>}
   {summary&&<p className="admin-validation-ok" role="status">{summary.count} Einträge {summary.unchanged?'bereits vorhanden':'gespeichert'} · {summary.linked} mit einem SEC-Konto verknüpft. {summary.count-summary.linked>0?(summary.count-summary.linked)+' ohne eindeutige Kontoverknüpfung; diese werden nicht automatisch zugeordnet.':''}</p>}
  </details>;

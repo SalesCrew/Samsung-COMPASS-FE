@@ -3,6 +3,7 @@
 import { ChevronRight, Download, FileSpreadsheet, Settings2 } from 'lucide-react';
 import {TargetPeriodNote} from './TargetPeriodNote';
 import { type ConfigVersion, type ImportVersion } from '../lib/admin';
+import { DA_SETTINGS } from '../lib/groups';
 
 const phaseLabels = { TARGET_INITIALIZATION: 'Monatsstart / Targets', WEEKLY_PROGRESS: 'Weekly Progress / MTD', MONTH_FINALIZATION: 'Monatsabschluss' };
 
@@ -33,7 +34,7 @@ export function AdminHistory({ configs, imports, onExport, onLoad, live=false }:
           return !old || old.weight !== metric.weight || old.target !== metric.target || old.actual !== metric.actual || old.active !== metric.active || old.label !== metric.label || old.block !== metric.block || old.unit !== metric.unit;
         });
         return <article key={item.id}><span className="admin-time-icon"><Settings2 size={19} /></span><div>
-          <strong>v{index + 1} · {item.group}{item.group === 'DA' ? ` · ${item.setting}` : ''} · gültig ab {item.effective}</strong>
+          <strong>v{index + 1} · {item.group}{item.group === 'DA' ? ` · ${DA_SETTINGS.find(option => option.value === item.setting)?.label ?? item.setting}` : ''} · gültig ab {item.effective}</strong>
           <small>{new Date(item.saved).toLocaleString('de-AT')} · {live?'Gespeicherte Version':item.origin === 'meeting-demo' ? 'DEMO-Beispiel' : 'Lokale Version'}</small>
           <p>{item.note}</p>
           <p>{prior ? `${differences.length} geänderte oder neue KPI-Positionen: ${differences.map(metric => metric.label).join(', ') || 'keine'}.` : `${item.metrics.length} Positionen als erste Version gespeichert.`}</p>
